@@ -1,4 +1,4 @@
-/* Torrent Lab TV 2.7.2: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 2.8.0: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -268,7 +268,7 @@
     });
     return {rows:rows,maps:maps};
   }
-  async function searchSeriesReleases(names,opts){
+  async function searchReleases(names,opts){
     var results=await Promise.all(names.map(function(q){return search(q,opts);}));
     var by=Object.create(null), sources=Object.create(null), entries=[];
     results.forEach(function(row){
@@ -392,7 +392,6 @@
     if (!files.length) throw new Error('Не получен список видеофайлов');
     return files;
   }
-  async function findVideo(item,signal){return (await findVideos(item,signal))[0];}
   function playbackBase(requireConfigured) {
     var L=root.Lampa, S=L&&L.Storage;
     if(!S||typeof S.get!=='function')return requireConfigured?'':local;
@@ -535,7 +534,9 @@
         '.torrent-lab-tv-full .lab-items{display:flex;flex-direction:column;gap:.38em;padding:0 6px .6em 0;box-sizing:border-box}' +
         '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#19232f!important;color:#e3edf3!important;border-radius:.54em;transition:none!important}' +
         '.torrent-lab-tv-full .lab-button.lab-current{border-color:#9bdfff!important;background:#223b50!important;box-shadow:inset 4px 0 0 #83d9ff!important;color:#fff!important}' +
-        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#1c2936!important}' +
+        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#1c2936!important;white-space:nowrap}' +
+        '.torrent-lab-tv-full .lab-tool.lab-selected{background:#294958!important;color:#d4fcff!important}' +
+        '.torrent-lab-tv-full .lab-tool.lab-more{margin-left:auto}' +
         '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.43em .65em;min-height:3.1em}' +
         '.torrent-lab-tv-full .lab-left{min-width:0}' +
         '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:.97em;font-weight:620;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}' +
@@ -557,7 +558,7 @@
       var content=$('<div class="lab-items"></div>');
       frame.append(css,header,sub,tools,viewport);
       viewport.append(content);
-      var last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer;
+      var last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer, pending=[], addRows=null, scrollListener;
       function keepVisible(row){
         if(!row||!row[0]||!viewport[0])return;
         var vp=viewport[0], a=vp.getBoundingClientRect(), b=row[0].getBoundingClientRect();
@@ -593,7 +594,10 @@
         ctl.add('content',{
           toggle:function(){ctl.collectionSet(frame);focus(last);},
           up:function(){if(last===toolCount&&toolCount)focus(lastTool);else if(last>toolCount||!toolCount)focus(last-1);},
-          down:function(){if(last<toolCount){if(items.length>toolCount)focus(toolCount);}else focus(last+1);},
+          down:function(){
+            if(last<toolCount){if(items.length>toolCount)focus(toolCount);}
+            else {if(last+1>=items.length&&addRows)addRows();focus(last+1);}
+          },
           left:function(){if(last<toolCount)focus(Math.max(0,last-1));},
           right:function(){if(last<toolCount)focus(Math.min(toolCount-1,last+1));},
           back:function(){L.Activity.backward();}
@@ -603,18 +607,24 @@
       function draw(title,rows,meta) {
         if(disposed)return;
         meta=meta||{};
-        var newPage=lastTitle!==title;
+        var reset=!!meta.reset||lastTitle!==title;
+        var oldKey=items[last]&&items[last].attr('data-lab-key');
         lastTitle=title;
         header.text(meta.title||title.replace(/^Торрент Lab TV:\s*/,''));
         sub.text([typeof meta.count==='number'?'Раздач: '+meta.count:'',meta.rule,meta.page].filter(Boolean).join('  ·  '));
         content.empty();tools.empty();
         var top=rows.filter(function(r){return r.tool;});
-        var list=rows.filter(function(r){return !r.tool;});
+        pending=rows.filter(function(r){return !r.tool;});
         toolCount=top.length;lastTool=Math.min(lastTool,Math.max(0,toolCount-1));
-        items=top.concat(list).map(function(r,i){
+        items=[];
+        function add(r){
+          var i=items.length;
           var label=$('<div class="selector lab-button"></div>');
+          if(r.key||r.release)label.attr('data-lab-key',r.key||r.release.hash);
           if(r.tool){
             label.addClass('lab-tool').text(r.tool);
+            if(r.more)label.addClass('lab-more');
+            if(typeof r.selected==='boolean')label.toggleClass('lab-selected',r.selected).attr('aria-pressed',String(r.selected));
             tools.append(label);
           }else if(r.release){
             var o=r.release, m=r.measurement;
@@ -635,12 +645,26 @@
           }
           label.on('hover:focus',function(){repaint(i);if(i>=toolCount)keepVisible(label);});
           label.on('hover:enter',function(){repaint(i);if(r.f)r.f();});
-          return label;
-        });
-        if(newPage||last<0){
-          last=items.length>toolCount?toolCount:0;
-          viewport[0].scrollTop=0;
+          items.push(label);
         }
+        top.forEach(add);
+        var at=0;
+        addRows=function(){
+          var total=Math.min(at+pageSize,pending.length);
+          while(at<total)add(pending[at++]);
+        };
+        var prev=reset?-1:pending.findIndex(function(r){return r.release&&r.release.hash===oldKey;});
+        addRows();
+        while(at<=prev)addRows();
+        if(scrollListener)viewport[0].removeEventListener('scroll',scrollListener);
+        scrollListener=function(){
+          var v=viewport[0];
+          if(at<pending.length&&v.scrollHeight-v.clientHeight-v.scrollTop<96)addRows();
+        };
+        viewport[0].addEventListener('scroll',scrollListener,{passive:true});
+        var restored=oldKey?items.findIndex(function(row,i){return (!reset||i<toolCount)&&row.attr('data-lab-key')===oldKey;}):-1;
+        last=restored>=0?restored:items.length>toolCount?toolCount:0;
+        if(reset)viewport[0].scrollTop=0;
         repaint(last);
         planLayout();
       }
@@ -657,7 +681,7 @@
       this.start=function(){started=true;layout();setup();planLayout();};
       this.pause=function(){started=false;};
       this.stop=function(){started=false;};
-      this.destroy=function(){disposed=true;started=false;Screen.dead=true;clearTimeout(layoutTimer);root.removeEventListener('resize',planLayout);frame.remove();};
+      this.destroy=function(){disposed=true;started=false;Screen.dead=true;if(Screen.onDestroy)Screen.onDestroy();clearTimeout(layoutTimer);root.removeEventListener('resize',planLayout);frame.remove();};
     });
     return true;
   }
@@ -788,7 +812,7 @@
       try {
         L.SettingsApi.addComponent({component:'torrent_lab_tv',name:'Торрент Lab TV'});
         [
-          ['labtv_hd_default',true,'Начинать с 4K и 1080p','720p и безымянное качество можно включить в фильтре'],
+          ['labtv_hd_default',true,'Начинать с 4K и 1080p','Если таких раздач нет, показываются все разрешения'],
           ['labtv_parser',false,'Использовать настроенный парсер Lampa','Запрос уйдёт только в парсер, который уже выбран вами; выключено по умолчанию']
         ].forEach(function(a){L.SettingsApi.addParam({component:'torrent_lab_tv',
           param:{name:a[0],type:'trigger',default:a[1]},field:{name:a[2],description:a[3]}});});
@@ -796,12 +820,12 @@
     }
     register();
     function listing(res,q,movie,serial,retry) {
-      var screen=null;
+      var screen=null, ownObservation=null;
       function present(title,rows,meta){
-        if(!hasScreen)return show(title,rows);
+        if(!hasScreen)return show(title,rows,null,true);
         if(screen&&screen.dead)return;
         if(!screen){
-          screen={title:title,rows:rows,meta:meta};
+          screen={title:title,rows:rows,meta:meta,onDestroy:function(){if(ownObservation)ownObservation.abort();}};
           L.Activity.push({component:'torrent_lab_tv_list',title:'Торрент Lab TV',labScreen:screen});
         }else if(screen.update)screen.update(title,rows,meta);
       }
@@ -826,51 +850,65 @@
       var now=Date.now();
       Object.keys(memo).forEach(function(k){if(now-memo[k].at>=observationTTL)delete memo[k];});
       res.entries.forEach(function(o){o.measured=memo[o.hash]||null;});
-      var page=0;
-      function list() {
+      if(selection.resolution==='high'&&!res.entries.some(function(o){return (o.ultra||o.resolution==='1080p')&&!o.low;}))selection.resolution='all';
+      var specs=[['high','4K + 1080p'],['4k','4K'],['1080','1080p'],['all','Все']];
+      var lastPlayed='', busyOpening=false;
+      function list(reset) {
         var ranked=rank(res.entries,selection,Date.now());
-        page=Math.min(page,Math.max(0,Math.ceil(ranked.length/pageSize)-1));
-        var menu=[
-          {tool:'Фильтры',t:'Фильтры и сортировка'+(selection.resolution==='high'?' · 4K и 1080p':''),f:filters},
-          {tool:'Источники',t:'Источники и доступность',f:function(){
-            show('Источники',res.sources.map(function(x){return {t:x.name+' · '+(x.error?'недоступен: '+x.error:x.count+' результатов до очистки дублей'),f:list};}),list);
-          }}
-        ];
-        if(selection.resolution==='high'&&ranked.some(function(x){return x.resolution==='1080p';}))
-          menu.push({tool:'Только 1080p',t:'Показать только 1080p',f:function(){selection.resolution='1080';page=0;list();}});
-        if(selection.resolution==='1080')
-          menu.push({tool:'4K и 1080p',t:'Вернуть 4K и 1080p',f:function(){selection.resolution='high';page=0;list();}});
-        if(ranked.length && !batch)menu.push({tool:'Скорость',t:'Обновить скорость уже активных раздач',f:function(){runObserve(ranked);}});
-        if(batch)menu.push({tool:'Стоп',t:'Остановить чтение статистики',f:function(){batch.abort();}});
-        if(page>0)menu.push({t:'◀ Предыдущая страница',f:function(){page--;list();}});
-        ranked.slice(page*pageSize,(page+1)*pageSize).forEach(function(o){
+        var menu=specs.map(function(v){
+          return {key:v[0],tool:v[1],t:'Качество: '+v[1]+(v[0]===selection.resolution?' ✓':''),
+            selected:v[0]===selection.resolution,f:function(){
+              if(selection.resolution!==v[0]){selection.resolution=v[0];list(true);}
+              else if(!hasScreen)list();
+            }};
+        });
+        var advanced=selection.format!=='all'||!selection.hideCam||selection.sort!=='speed';
+        menu.push({key:'more',tool:advanced?'Ещё •':'Ещё',t:advanced?'Ещё · фильтры активны':'Ещё',more:true,f:more});
+        ranked.forEach(function(o){
           var tag=[o.resolution,o.range,o.quality,o.audio,o.size].filter(Boolean).join(' · ');
           var m=isFresh(o,Date.now())?o.measured:null;
           var speed=m?' · было '+m.mbps.toFixed(1)+' Мбит/с':'';
-          menu.push({release:o,measurement:m,t:(tag?'['+tag+'] ':'')+o.title+' · сиды '+o.seeds+speed,f:function(){if(serial)seriesFiles(o);else options(o);}});
+          menu.push({release:o,measurement:m,t:(tag?'['+tag+'] ':'')+o.title+' · сиды '+o.seeds+speed,f:function(){
+            if(serial)seriesFiles(o);else playMovie(o);
+          }});
         });
-        if((page+1)*pageSize<ranked.length)menu.push({t:'Следующая страница ▶',f:function(){page++;list();}});
-        if(!ranked.length)menu.push({t:'Нет раздач под фильтр — показать все',f:function(){selection.resolution='all';selection.format='all';selection.hideCam=false;page=0;list();}});
-        present('Торрент Lab TV: '+q+(ranked.length>pageSize?' · '+(page+1)+'/'+Math.ceil(ranked.length/pageSize):''),menu,{
-  title:q,page:ranked.length>pageSize?'Страница '+(page+1)+' из '+Math.ceil(ranked.length/pageSize):'',count:ranked.length,rule:({high:'4K и 1080p','4k':'4K','1080':'1080p',all:'все разрешения'}[selection.resolution])
-});
+        if(!ranked.length)menu.push({t:'Ничего под эти фильтры · Показать все',f:function(){
+          selection.resolution='all';selection.format='all';selection.hideCam=false;list(true);
+        }});
+        present('Торрент Lab TV: '+q,menu,{
+          title:q,count:ranked.length,
+          rule:[serial?'Выбери раздачу — откроются серии':'Выбери раздачу — начнётся предзагрузка',
+            selection.format==='hdr'?'HDR / Dolby Vision':selection.format==='sdr'?'SDR':''].filter(Boolean).join('  ·  '),
+          reset:reset===true
+        });
       }
-      function filters() {
-        show('Фильтры и сортировка',[
-          {t:'Разрешение: '+({high:'4K и 1080p','4k':'только 4K','1080':'только 1080p',all:'все'}[selection.resolution]),f:function(){selection.resolution=({high:'4k','4k':'1080','1080':'all',all:'high'}[selection.resolution]);page=0;list();}},
-          {t:'Цвет: '+({all:'все',hdr:'HDR/DV по названию',sdr:'SDR по названию'}[selection.format]),
-            f:function(){selection.format=({all:'hdr',hdr:'sdr',sdr:'all'}[selection.format]);page=0;list();}},
-          {t:'Скрывать экранки: '+(selection.hideCam?'да':'нет'),f:function(){selection.hideCam=!selection.hideCam;page=0;list();}},
-          {t:'Сортировать: '+(selection.sort==='speed'?'по наблюдаемой скорости, иначе по сидам':'по сидам'),f:function(){selection.sort=selection.sort==='speed'?'seeds':'speed';page=0;list();}}
-        ],list);
+      function more(){
+        var rows=[
+          {t:'Цвет: '+({all:'любой',hdr:'HDR / Dolby Vision',sdr:'SDR'}[selection.format]),
+            f:function(){selection.format=({all:'hdr',hdr:'sdr',sdr:'all'}[selection.format]);list(true);}},
+          {t:'Экранки: '+(selection.hideCam?'скрыты':'видны'),f:function(){selection.hideCam=!selection.hideCam;list(true);}},
+          {t:'Порядок: '+(selection.sort==='speed'?'по замерам, иначе по сидам':'по сидам'),f:function(){selection.sort=selection.sort==='speed'?'seeds':'speed';list(true);}},
+          {t:'Повторить поиск',f:function(){
+            if(batch)batch.abort();
+            if(screen&&!screen.dead)L.Activity.backward();
+            retry();
+          }},
+          {t:'Источники',f:function(){
+            show('Источники',(res.sources||[]).map(function(x){
+              return {t:x.name+' · '+(x.error?'недоступен: '+x.error:x.count+' результатов до очистки дублей'),f:more};
+            }),more,true);
+          }}
+        ];
+        if(batch)rows.push({t:'Остановить замер скорости',f:function(){batch.abort();list();}});
+        else rows.push({t:'Проверить скорость активных раздач',f:function(){runObserve(rank(res.entries,selection,Date.now()));list();}});
+        show('Фильтры и источники',rows,list,true);
       }
       function runObserve(rows) {
         if(batch||observing)return toast('Уже читаю статистику');
-        batch=new AbortController();
-        var ctrl=batch, timeLimit=setTimeout(function(){ctrl.abort();},14000);
-        show('Смотрю статистику TorrServer, не запуская раздачи',[
-          {t:'Остановить',f:function(){ctrl.abort();}}
-        ],function(){ctrl.abort();});
+        if(!rows.length)return toast('Нет раздач под эти фильтры');
+        var ctrl=new AbortController(), timeLimit=setTimeout(function(){ctrl.abort();},14000);
+        batch=ownObservation=ctrl;
+        toast('Проверяю только активные раздачи…');
         (async function(){
           try{
             var results=await observe(rows,ctrl.signal);
@@ -881,9 +919,13 @@
             });
             var count=Object.keys(results).length;
             toast(count?'Получена скорость активных раздач: '+count:
-              'По этим раздачам нет новых данных. Пока сравнивайте по сидам.');
+              'Нет новых замеров. Сравнивай по сидам.');
           }catch(e){if(!ctrl.signal.aborted)toast(e.message);}
-          finally {clearTimeout(timeLimit);batch=null;if(!launching)list();}
+          finally {
+            clearTimeout(timeLimit);batch=null;ownObservation=null;
+            if(!launching&&!busyOpening&&screen&&screen.isActive&&screen.isActive()&&
+              (!L.Controller.enabled||(L.Controller.enabled()||{}).name==='content'))list();
+          }
         }());
       }
       function seriesFiles(o){
@@ -963,32 +1005,14 @@
           }
           } catch(e){toast(e.message);} finally{serialLaunching=false;}
         }
-      function options(o) {
-        var m=isFresh(o,Date.now())?o.measured:null;
-        var title=m?o.sources.join(', ')+' · входящая скорость '+m.mbps.toFixed(1)+' Мбит/с':
-          o.sources.join(', ')+' · скорость ещё не наблюдалась';
-        var actions=[];
-        if(m)actions.push({t:'Наблюдение: '+m.seconds.toFixed(1)+' с · минимум '+m.lowMbps.toFixed(1)+
-          ' Мбит/с · паузы '+m.stalled+'/'+m.intervals,f:function(){options(o);}});
-        actions.push(
-          {t:'Прочитать статистику, не запуская раздачу',f:function(){runObserve([o]);}},
-          {t:'Смотреть с предзагрузкой',f:function(){
-            if(batch)batch.abort();
-            try{nativeTorrent(L,o,movie);}catch(e){toast(e.message);list();}
-          }},
-          {t:'Смотреть без предзагрузки',f:async function(){
-            if(launching)return toast('Уже запускаю просмотр');
-            if(batch)batch.abort();
-            launching=true;
-            try {
-              var file=await findVideo(o);
-              L.Player.play({title:escape(o.title),url:stream(o,file),torrent_hash:o.hash});
-            }catch(e){toast(e.message);}
-            finally{setTimeout(function(){launching=false;},2500);}
-          }});
-        show(o.title+' · '+title,actions,list);
+      function playMovie(o){
+        if(busyOpening&&lastPlayed===o.hash)return;
+        if(batch)batch.abort();
+        busyOpening=true;lastPlayed=o.hash;
+        try{nativeTorrent(L,o,movie);}
+        catch(e){toast(e.message);}
+        finally{setTimeout(function(){busyOpening=false;},500);}
       }
-      if(res.failures.length) toast('Недоступно: '+res.failures.join(', '));
       list();
     }
     L.Listener.follow('full',function(e) {
@@ -1016,7 +1040,7 @@
           var opts={L:on(setting('labtv_parser',false))?L:null,force:true};
           var retry=function(){return work(q);};
           try{
-            var r=await(serial?searchSeriesReleases(names,opts):search(q,opts));
+            var r=await searchReleases(names,opts);
             if(!body[0]||body[0].isConnected!==false)listing(r,q,movie,serial,retry);
           }catch(e){
             if(!body[0]||body[0].isConnected!==false)show('Не удалось выполнить поиск',[{t:'Повторить поиск',f:retry}],null,true);
@@ -1024,8 +1048,7 @@
         }
         if(searching)return;
         if(!names.length)return;
-        if(serial||names.length===1)return work(names[0]);
-        show('Поиск по названию',names.map(function(q){return {t:q,f:function(){work(q);}};}));
+        return work(names[0]);
       });
       var watch=direct.length?direct.find('.button--play').first():null;
       if(watch&&watch.length)el.insertAfter(watch);
@@ -1054,7 +1077,7 @@
       }
     });
   }
-  if(typeof module==='object'&&module.exports) module.exports={releaseEpisodeRows:releaseEpisodeRows,searchSeriesReleases:searchSeriesReleases,episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
+  if(typeof module==='object'&&module.exports) module.exports={releaseEpisodeRows:releaseEpisodeRows,searchSeriesReleases:searchReleases,episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
   if(root.Lampa && root.Lampa.Listener) {
     installPosterRecovery();
     if(root.appready)boot();
