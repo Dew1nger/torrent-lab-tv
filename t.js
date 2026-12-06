@@ -1,4 +1,4 @@
-/* Torrent Lab TV 3.1.2: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 3.1.3: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -681,6 +681,7 @@
     L.Component.add('torrent_lab_tv_list',function(params){
       var ctl=L.Controller, $=root.$, Screen=params.labScreen;
       var frame=$('<div class="torrent-lab-tv-full"></div>');
+      var rowHeight=5.35, stride=rowHeight+.38;
       var css=$('<style></style>').text(
         '.torrent-lab-tv-full{width:100%;padding:1.15em 2em 0;box-sizing:border-box}' +
         '.torrent-lab-tv-full .lab-head{font-size:1.65em;font-weight:650;line-height:1.25;color:#f5fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -691,16 +692,16 @@
         '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{width:5px}' +
         '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#7793a9;border-radius:4px}' +
         '.torrent-lab-tv-full .lab-items{position:relative;box-sizing:border-box}' +
-        '.torrent-lab-tv-full .lab-items>.lab-button{position:absolute;left:0;right:6px;height:3.72em;overflow:hidden}' +
+        '.torrent-lab-tv-full .lab-items>.lab-button{position:absolute;left:0;right:6px;height:' + rowHeight + 'em;overflow:hidden}' +
         '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#19232f!important;color:#e3edf3!important;border-radius:.54em;transition:none!important}' +
         '.torrent-lab-tv-full .lab-button.lab-current{border-color:#9bdfff!important;background:#223b50!important;box-shadow:inset 4px 0 0 #83d9ff!important;color:#fff!important}' +
         '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#1c2936!important;white-space:nowrap}' +
         '.torrent-lab-tv-full .lab-tool.lab-selected{background:#294958!important;color:#d4fcff!important}' +
         '.torrent-lab-tv-full .lab-tool.lab-more{margin-left:auto}' +
-        '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.43em .65em;min-height:3.1em}' +
+        '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.38em .65em;min-height:0}' +
         '.torrent-lab-tv-full .lab-left{min-width:0}' +
-        '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:.97em;font-weight:620;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}' +
-        '.torrent-lab-tv-full .lab-meta{color:#adbece;font-size:.71em;line-height:1.25;margin-top:.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:.97em;font-weight:620;line-height:1.2;max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
+        '.torrent-lab-tv-full .lab-meta{color:#adbece;font-size:.71em;line-height:1.2;max-height:2.4em;margin-top:.21em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
         '.torrent-lab-tv-full .lab-meta:empty{display:none}' +
         '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#def1ff;background:#30445a;border-radius:.35em;padding:.24em .44em;letter-spacing:.015em;font-weight:700}' +
         '.torrent-lab-tv-full .lab-tag.is-uhd{color:#e1faff;background:#245269}' +
@@ -709,7 +710,7 @@
         '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.10em;color:#a8bccd;font-size:.72em;font-weight:450}' +
         '.torrent-lab-tv-full .lab-seeds{color:#b4edcf}' +
         '.torrent-lab-tv-full .lab-bottom{padding:.55em .75em;display:flex;align-items:center}' +
-        '@media(max-width:780px){.torrent-lab-tv-full{padding:.8em .65em 0}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.48em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
+        '@media(max-width:780px){.torrent-lab-tv-full{padding:.8em .65em 0}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.38em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
       );
       var header=$('<div class="lab-head"></div>');
       var sub=$('<div class="lab-sub"></div>');
@@ -718,7 +719,7 @@
       var content=$('<div class="lab-items"></div>');
       frame.append(css,header,sub,tools,viewport);
       viewport.append(content);
-      var last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer, pending=[], makeWindow=null, scrollListener, total=0, stride=4.10;
+      var last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer, pending=[], makeWindow=null, scrollListener, total=0;
       function keepVisible(row){
         if(!row||!row[0]||!viewport[0])return;
         var vp=viewport[0], a=vp.getBoundingClientRect(), b=row[0].getBoundingClientRect();
@@ -797,7 +798,7 @@
             if(o.resolution==='4K')tag.addClass('is-uhd');
             if(!o.resolution)tag.addClass('is-unknown').attr('aria-label','Разрешение не указано');
             desc.text([o.range,o.quality,o.audio,r.remembered?'Последняя раздача':'',m?'Замер: '+m.mbps.toFixed(1)+' Мбит/с':''].filter(Boolean).join('  ·  '));
-            left.append($('<div class="lab-title"></div>').text(o.title),desc);
+            left.append($('<div class="lab-title"></div>').attr('title',o.title).text(o.title),desc);
             var size=$('<div class="lab-stat lab-size"></div>').text(o.size||'—').append($('<small></small>').text('Размер'));
             var seeds=$('<div class="lab-stat lab-seeds"></div>').text(o.seeds).append($('<small></small>').text('Сиды'));
             label.addClass('lab-row').append(tag,left,size,seeds);
