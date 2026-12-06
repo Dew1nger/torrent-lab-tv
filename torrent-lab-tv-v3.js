@@ -1,4 +1,4 @@
-/* Torrent Lab TV 3.0.3: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 3.0.4: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -654,31 +654,31 @@
       var rowHeight=5.35, stride=rowHeight+.38;
       var css=$('<style></style>').text(
         '.torrent-lab-tv-full{width:100%;padding:1.15em 2em 0;box-sizing:border-box}' +
-        '.torrent-lab-tv-full .lab-head{font-size:1.65em;font-weight:650;line-height:1.25;color:#f5fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        '.torrent-lab-tv-full .lab-sub{font-size:.77em;color:#a6b5c5;line-height:1.35;margin:.38em 0 .85em}' +
+        '.torrent-lab-tv-full .lab-head{font-size:1.65em;font-weight:650;line-height:1.25;color:#f2eee7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-sub{font-size:.77em;color:#aeb4be;line-height:1.35;margin:.38em 0 .85em}' +
         '.torrent-lab-tv-full .lab-tools{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.72em}' +
         '.torrent-lab-tv-full .lab-tools:empty{display:none}' +
-        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#7793a9 transparent}' +
+        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#687783 transparent}' +
         '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{width:5px}' +
-        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#7793a9;border-radius:4px}' +
+        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#687783;border-radius:4px}' +
         '.torrent-lab-tv-full .lab-items{position:relative;box-sizing:border-box}' +
         '.torrent-lab-tv-full .lab-items>.lab-button{position:absolute;left:0;right:6px;height:' + rowHeight + 'em;overflow:hidden}' +
-        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#19232f!important;color:#e3edf3!important;border-radius:.54em;transition:none!important}' +
-        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#9bdfff!important;background:#223b50!important;box-shadow:inset 4px 0 0 #83d9ff!important;color:#fff!important}' +
-        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#1c2936!important;white-space:nowrap}' +
-        '.torrent-lab-tv-full .lab-tool.lab-selected{background:#294958!important;color:#d4fcff!important}' +
+        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#242a34!important;color:#e4e6eb!important;border-radius:.54em;transition:none!important}' +
+        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#93d3b9!important;background:#2b413d!important;box-shadow:inset 4px 0 0 #93d3b9!important;color:#f8f6f1!important}' +
+        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#2c333e!important;white-space:nowrap}' +
+        '.torrent-lab-tv-full .lab-tool.lab-selected:not(.lab-current){background:#354b45!important;color:#dbf0e5!important}' +
         '.torrent-lab-tv-full .lab-tool.lab-more{margin-left:auto}' +
         '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.38em .65em;min-height:0}' +
         '.torrent-lab-tv-full .lab-left{min-width:0}' +
-        '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:.97em;font-weight:620;line-height:1.2;max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
-        '.torrent-lab-tv-full .lab-meta{color:#adbece;font-size:.71em;line-height:1.2;max-height:2.4em;margin-top:.21em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
+        '.torrent-lab-tv-full .lab-title{color:#f2eee7;font-size:.97em;font-weight:620;line-height:1.2;max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
+        '.torrent-lab-tv-full .lab-meta{color:#bac3ca;font-size:.71em;line-height:1.2;max-height:2.4em;margin-top:.21em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
         '.torrent-lab-tv-full .lab-meta:empty{display:none}' +
-        '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#def1ff;background:#30445a;border-radius:.35em;padding:.24em .44em;letter-spacing:.015em;font-weight:700}' +
-        '.torrent-lab-tv-full .lab-tag.is-uhd{color:#e1faff;background:#245269}' +
-        '.torrent-lab-tv-full .lab-tag.is-unknown{color:#adc0d0;background:transparent}' +
-        '.torrent-lab-tv-full .lab-stat{white-space:nowrap;text-align:right;font-size:.83em;font-weight:650;color:#f0f6fc;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}' +
-        '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.10em;color:#a8bccd;font-size:.72em;font-weight:450}' +
-        '.torrent-lab-tv-full .lab-seeds{color:#b4edcf}' +
+        '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#e1e9f6;background:#3a485e;border-radius:.35em;padding:.24em .44em;letter-spacing:.015em;font-weight:700}' +
+        '.torrent-lab-tv-full .lab-tag.is-uhd{color:#f2dfb6;background:#4e4330}' +
+        '.torrent-lab-tv-full .lab-tag.is-unknown{color:#bac3ca;background:transparent}' +
+        '.torrent-lab-tv-full .lab-stat{white-space:nowrap;text-align:right;font-size:.83em;font-weight:650;color:#edeef2;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.10em;color:#aeb8c2;font-size:.72em;font-weight:450}' +
+        '.torrent-lab-tv-full .lab-seeds{color:#bad9cc}' +
         '.torrent-lab-tv-full .lab-bottom{padding:.55em .75em;display:flex;align-items:center}' +
         '@media(max-width:780px){.torrent-lab-tv-full{padding:.8em .65em 0}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.38em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
       );
