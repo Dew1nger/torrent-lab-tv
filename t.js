@@ -1,4 +1,4 @@
-/* Torrent Lab TV 3.1.1: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 3.1.2: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -93,7 +93,9 @@
         if (!m) m=map[id]=Object.assign({hash:id,magnet:magnet,title:title,size:sizeText(item.Size),seeds:0,sources:[]},labels);
         else {
           ['resolution','range','quality','audio'].forEach(function(k){if(!m[k])m[k]=labels[k];});
-          m.seasons=Array.from(new Set(m.seasons.concat(labels.seasons))).sort(function(a,b){return a-b;});
+          // Same infohash may have conflicting titles. Keep seasons from the displayed title;
+          // only adopt a marked alias if we also display that title.
+          if(!m.seasons.length&&labels.seasons.length){m.seasons=labels.seasons;m.title=title;}
           m.russian=m.russian||labels.russian;
           m.ultra=m.resolution==='4K'; m.low=m.low||labels.low;
           if(!m.size)m.size=sizeText(item.Size);
@@ -181,7 +183,16 @@
     collect(/(?:^|[^\p{L}\p{N}])s(\d{1,3})(?=e\d|[^a-z0-9]|$)/giu,function(m){
       if(!ranges.some(function(r){return m.index>=r[0]&&m.index<r[1];}))add(m[1]);
     });
-    collect(/(?:^|[^\p{L}\p{N}])(?:seasons?|сезон(?:ы|ов|а)?)[ ._:]*(\d{1,3}(?:\s*[-–—,–+&]\s*\d{1,3}|\s+(?:and|и)\s+\d{1,3})*)(?![\p{L}\p{N}])/giu,function(m){numeric(m[1]);});
+    collect(/(?:^|[^\p{L}\p{N}])(?:seasons?|сезон(?:ы|ов|а)?)[ ._:]*(\d{1,3}(?:\s*[-–—,+&]\s*\d{1,3}|\s+(?:and|и)\s+\d{1,3})*)(?![\p{L}\p{N}])/giu,function(m){
+      var tail=s.slice(m.index+m[0].length);
+      // "2 сезон: 1–9 серии" is season 2, not seasons 1 through 9.
+      // Keep genuine "Season 2 Episodes 1–9", where there is no postfix-season cue.
+      var before=s.slice(0,m.index+1);
+      var postfix=/(?:^|[^\p{L}\p{N}])\d{1,3}(?:[- ]?(?:й|ые))?[ ._]*$/iu.test(before);
+      var episodeUnit=/^\s*(?:сер(?:ия|ии|ию|ий|ие|иям)|эпизод(?:ы|ов|а)?|episodes?|eps?\.?)(?![\p{L}\p{N}])/iu.test(tail);
+      if(episodeUnit&&(m[0].indexOf(':')>=0||postfix))return;
+      numeric(m[1]);
+    });
     collect(/(?:^|[^\p{L}\p{N}])(\d{1,3}(?:\s*[-–—,+&]\s*\d{1,3}|\s+(?:and|и)\s+\d{1,3})*)[ ._]*(?:-?(?:й|ые)[ ._]*)?(?:seasons?|сезон(?:ы|ов|а)?)(?![\p{L}\p{N}])/giu,function(m){numeric(m[1]);});
     collect(/(?:^|[^\p{L}\p{N}])(\d{1,2})x(\d{2,3})(?![a-z0-9])/giu,function(m){if(Number(m[2])>0&&Number(m[2])<200)add(m[1]);});
     return Array.from(ids).sort(function(a,b){return a-b;});
@@ -323,7 +334,7 @@
         var old=by[it.hash];
         if(!old){by[it.hash]=it;entries.push(it);return;}
         old.seeds=Math.max(old.seeds,it.seeds);
-        old.seasons=Array.from(new Set(old.seasons.concat(it.seasons))).sort(function(a,b){return a-b;});
+        if(!old.seasons.length&&it.seasons.length){old.seasons=it.seasons;old.title=it.title;}
         old.russian=old.russian||it.russian;
         it.sources.forEach(function(s){if(old.sources.indexOf(s)===-1)old.sources.push(s);});
         if(it.magnet.length>old.magnet.length)old.magnet=it.magnet;
@@ -1067,7 +1078,7 @@
             if(serial)seriesFiles(o);else playMovie(o);
           }});
         });
-        if(!ranked.length)menu.push({t:'Ничего под эти фильтры · Показать все',f:function(){
+        if(!ranked.length)menu.push({t:(typeof selection.season==='number'?'Нет раздач: '+seasonName(selection.season):'Ничего под эти фильтры')+' · Показать все',f:function(){
           selection.resolution='all';selection.format='all';selection.hideCam=false;selection.season='all';selection.language='all';list(true);
         }});
         present('Торрент Lab TV: '+q,menu,{
@@ -1084,6 +1095,13 @@
         // Count visible matches for the current quality and language, but do not hide seasons
         // detected under another quality: the user can still select them.
         res.entries.forEach(function(o){(o.seasons||[]).forEach(function(n){available[n]=0;});});
+        (Array.isArray(movie.seasons)?movie.seasons:[]).slice(0,100).forEach(function(entry){
+          if(!entry||entry.season_number==null)return;
+          var n=Number(entry.season_number);
+          if(Number.isInteger(n)&&n>=0&&n<=199)available[n]=0;
+        });
+        var catalog=Number(movie.number_of_seasons);
+        if(Number.isInteger(catalog)&&catalog>0&&catalog<=50)for(var n=1;n<=catalog;n++)available[n]=0;
         eligible.forEach(function(o){if(!(o.seasons||[]).length)unknown++;else o.seasons.forEach(function(n){available[n]++;});});
         var values=['all'].concat(Object.keys(available).map(Number).sort(function(a,b){return a-b;}));
         if(res.entries.some(function(o){return !(o.seasons||[]).length;}))values.push('unknown');
