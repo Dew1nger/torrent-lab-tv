@@ -1,4 +1,4 @@
-/* Torrent Lab TV 2.7.0: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 2.7.1: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -121,10 +121,10 @@
       catch (_) {fail();}
     });
   }
-  async function sourceQuery(src, q, run) {
+  async function sourceQuery(src, q, run, force) {
     var key=src+'\n'+q.toLowerCase(), now=Date.now();
     Object.keys(sourceState).forEach(function(k){if(sourceState[k]<=now)delete sourceState[k];});
-    if(sourceState[key]>now)return {source:src,rows:[],error:'пауза после ошибки'};
+    if(!force&&sourceState[key]>now)return {source:src,rows:[],error:'пауза после ошибки'};
     try {
       var rows=await run();
       if(!Array.isArray(rows))throw new Error('некорректный ответ');
@@ -138,13 +138,14 @@
   }
   async function search(title, opts) {
     var q=String(title || '').trim().slice(0,150);
-    if (!q) return {entries:[],failures:[]};
+    if (!q) return {entries:[],failures:[],sources:[]};
+    var force=!!(opts&&opts.force);
     var types=[['/search/','RuTor'],['/torznab/search/','Torznab']];
     var jobs=types.map(function(t) {
-      return sourceQuery(t[1],q,function(){return json(t[0]+'?query='+encodeURIComponent(q),null,11000);});
+      return sourceQuery(t[1],q,function(){return json(t[0]+'?query='+encodeURIComponent(q),null,11000);},force);
     });
     if(opts&&opts.L&&opts.L.Parser&&typeof opts.L.Parser.get==='function') {
-      jobs.push(sourceQuery('Парсер Lampa',q,function(){return existingParser(q,opts.L);}));
+      jobs.push(sourceQuery('Парсер Lampa',q,function(){return existingParser(q,opts.L);},force));
     }
     var tables=await Promise.all(jobs);
     return {entries:normalize(tables), failures:tables.filter(function(t){return !!t.error;}).map(function(t){return t.source;}),
@@ -784,7 +785,7 @@
       }catch(_){}
     }
     register();
-    function listing(res,q,movie,serial) {
+    function listing(res,q,movie,serial,retry) {
       var screen=null;
       function present(title,rows,meta){
         if(!hasScreen)return show(title,rows);
@@ -795,8 +796,23 @@
         }else if(screen.update)screen.update(title,rows,meta);
       }
       var selection={resolution:on(setting('labtv_hd_default',true))?'high':'all',hideCam:true,format:'all',sort:'speed'};
-      if(!res.entries.length) return toast(res.failures.length>=2 ?
-        'Источники поиска недоступны. Проверьте RuTor, Torznab и парсер.' : 'Раздачи не найдены');
+      if(!res.entries.length) {
+        var sources=res.sources||[];
+        var unavailable=sources.some(function(s){return s.error&&!/^HTTP 400$/.test(s.error);});
+        var title=unavailable?'Не все источники ответили':'Раздачи не найдены';
+        function empty(){
+          var rows=[{t:'Повторить поиск',f:retry}];
+          if(sources.length)rows.push({t:'Состояние источников',f:function(){
+            show('Источники',sources.map(function(s){
+              var detail=s.error?(s.error==='HTTP 400'&&s.name!=='Парсер Lampa'?'отключён или не настроен':'не ответил'):
+                (s.count?'получено: '+s.count+' · нет подходящих раздач':'нет результатов');
+              return {t:s.name+' · '+detail,f:empty};
+            }),empty,true);
+          }});
+          show(title,rows,null,true);
+        }
+        return empty();
+      }
       var now=Date.now();
       Object.keys(memo).forEach(function(k){if(now-memo[k].at>=observationTTL)delete memo[k];});
       res.entries.forEach(function(o){o.measured=memo[o.hash]||null;});
@@ -979,16 +995,24 @@
         el.find('span').attr('style','display:block!important;position:static!important;padding:0!important;margin:0!important;font-size:.92em;');
         el.find('svg').attr('style','display:block!important;width:1em;height:1em;flex:none;margin:0!important;');
       }
+      var searching=false;
       el.on('hover:enter',function(){
         var names=[movie.title||movie.name,movie.original_title||movie.original_name].filter(function(x,i,a){return x&&a.indexOf(x)===i;});
         var serial=movie.media_type==='tv'||movie.number_of_seasons>0||Array.isArray(movie.seasons)&&movie.seasons.length>0||!!(movie.first_air_date&&!movie.release_date);
-        function work(q){
+        async function work(q){
+          if(searching)return;
+          searching=true;
           toast('Ищу через TorrServer на телевизоре…');
-          var opts={L:on(setting('labtv_parser',false))?L:null};
-          (serial?searchSeriesReleases(names,opts):search(q,opts)).then(function(r){
-            listing(r,q,movie,serial);
-          }).catch(function(e){toast(e.message);});
+          var opts={L:on(setting('labtv_parser',false))?L:null,force:true};
+          var retry=function(){return work(q);};
+          try{
+            var r=await(serial?searchSeriesReleases(names,opts):search(q,opts));
+            if(!body[0]||body[0].isConnected!==false)listing(r,q,movie,serial,retry);
+          }catch(e){
+            if(!body[0]||body[0].isConnected!==false)show('Не удалось выполнить поиск',[{t:'Повторить поиск',f:retry}],null,true);
+          }finally{searching=false;}
         }
+        if(searching)return;
         if(!names.length)return;
         if(serial||names.length===1)return work(names[0]);
         show('Поиск по названию',names.map(function(q){return {t:q,f:function(){work(q);}};}));
