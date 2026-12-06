@@ -1,4 +1,4 @@
-/* Torrent Lab TV: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 2.7.0: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -195,7 +195,7 @@
     });
     return hits.length===1 ? hits[0] : null;
   }
-  function nativeEpisodeMap(L,files,movie,season){
+  function nativeEpisodeMap(L,files,movie,season,releaseSeason){
     var map=Object.create(null), tor=L.Torserver||L.TorrServer;
     if(!tor||typeof tor.parse!=='function'||!Number.isInteger(season))return map;
     var all=files.slice(0,200).map(function(f){return {id:Number(f.id),path:String(f.path||f.name||'').replace(/\\/g,'/')};});
@@ -207,7 +207,7 @@
       var explicit=/\b(?:episode|ep|e)[ ._-]*\d{1,4}\b|серия[ ._-]*\d{1,4}|\d{1,4}[ ._-]*серия/i.test(name);
       var anime=/(?:\s-\s|^0)\d{1,3}(?=\s|\[|\.|$)/.test(name);
       var folder=/(?:^|\/)(?:season|сезон|s)[ _.-]*0*(\d{1,3})(?:\/|$)/i.exec(f.path);
-      var single=season===1&&Number(movie.number_of_seasons)===1;
+      var single=(season===1&&Number(movie.number_of_seasons)===1)||season===releaseSeason;
       if(!(folder?Number(folder[1])===season:single)||(!explicit&&!anime))return;
       try{
         var parsed=tor.parse({movie:movie,files:all,filename:f.path_human||name,path:f.path});
@@ -230,6 +230,61 @@
       return nativeMap&&nativeMap[f.id]===episode;
     });
     return hits.length===1 ? hits[0] : null;
+  }
+  function releaseEpisodeRows(L,files,movie,releaseTitle){
+    var seasons=new Set(), hints=String(releaseTitle||'');
+    readEpisodeMarkers(hints).forEach(function(m){seasons.add(m.season);});
+    var match=hints.match(/(?:^|[^a-z0-9])s(\d{1,3})(?![a-z0-9])|(?:сезон[ ._-]*(\d{1,3})|(\d{1,3})[ ._-]*сезон)/i);
+    var oneSeason=match&&!(hints.match(/(?:^|[^a-z0-9])s\d{1,3}(?![a-z0-9])/gi)||[]).slice(1).length&&!/(?:s\d{1,3}|сезон\s*\d{1,3})\s*[-–]\s*(?:s|сезон\s*)?\d{1,3}/i.test(hints) ? Number(match[1]||match[2]||match[3]) : null;
+    if(oneSeason!==null)seasons.add(oneSeason);
+    if(Number(movie.number_of_seasons)===1)seasons.add(1);
+    files.forEach(function(f){
+      readEpisodeMarkers(f.path||f.name).forEach(function(m){seasons.add(m.season);});
+      var n=String(f.path||f.name||'').replace(/\\/g,'/').match(/(?:^|\/)(?:season|сезон|s)[ _.-]*0*(\d{1,3})(?:\/|$)/i);
+      if(n)seasons.add(Number(n[1]));
+    });
+    var maps=Object.create(null), flat=Object.create(null);
+    Array.from(seasons).slice(0,20).forEach(function(n){maps[n]=nativeEpisodeMap(L,files,movie,n,seasons.size===1?oneSeason:null);});
+    var rows=files.map(function(file){
+      var marks=readEpisodeMarkers(file.path||file.name), season=null, numbers=[];
+      if(marks.length&&marks.every(function(m){return m.season===marks[0].season;})){
+        season=marks[0].season;
+        numbers=Array.from(new Set([].concat.apply([],marks.map(function(m){return m.episodes;})))).filter(function(n){return n>0;}).sort(function(a,b){return a-b;});
+      }else if(!marks.length){
+        var guessed=Object.keys(maps).filter(function(n){return maps[n][file.id];});
+        if(guessed.length===1){season=Number(guessed[0]);numbers=[maps[season][file.id]];}
+      }
+      var episode=numbers.length?numbers[0]:null;
+      var name=String(file.path||file.name||'').split(/[\\/]/).pop();
+      var key=episode===null?'':season+':'+episode;
+      if(key)flat[key]=(flat[key]||0)+1;
+      return {file:file,season:episode===null?null:season,episode:episode,numbers:numbers,name:name,key:key};
+    });
+    rows.forEach(function(row){row.ambiguous=!!row.key&&flat[row.key]>1;});
+    rows.sort(function(a,b){
+      return (a.season===null?Infinity:a.season)-(b.season===null?Infinity:b.season)||
+        (a.episode||0)-(b.episode||0)||a.name.localeCompare(b.name,undefined,{numeric:true});
+    });
+    return {rows:rows,maps:maps};
+  }
+  async function searchSeriesReleases(names,opts){
+    var results=await Promise.all(names.map(function(q){return search(q,opts);}));
+    var by=Object.create(null), sources=Object.create(null), entries=[];
+    results.forEach(function(row){
+      row.entries.forEach(function(it){
+        var old=by[it.hash];
+        if(!old){by[it.hash]=it;entries.push(it);return;}
+        old.seeds=Math.max(old.seeds,it.seeds);
+        it.sources.forEach(function(s){if(old.sources.indexOf(s)===-1)old.sources.push(s);});
+        if(it.magnet.length>old.magnet.length)old.magnet=it.magnet;
+      });
+      row.sources.forEach(function(s){
+        if(!sources[s.name]){sources[s.name]=Object.assign({},s);return;}
+        sources[s.name].count+=s.count;if(!s.error)sources[s.name].error='';
+      });
+    });
+    var report=Object.keys(sources).map(function(n){return sources[n];});
+    return {entries:entries,sources:report,failures:report.filter(function(s){return !!s.error;}).map(function(s){return s.name;})};
   }
   function episodeArt(ep,movie){
     function image(path,size){
@@ -729,92 +784,7 @@
       }catch(_){}
     }
     register();
-    function typedNumber(n,min,max){
-      return n!==null&&n!==''&&Number.isInteger(Number(n))&&Number(n)>=min&&Number(n)<=max ? Number(n) : null;
-    }
-    function seasonPicker(movie, go, cancel) {
-      var seasons=Array.isArray(movie.seasons)?movie.seasons:[], by=Object.create(null);
-      seasons.forEach(function(s){var n=typedNumber(s.season_number,0,500);if(n!==null)by[n]=s;});
-      var count=typedNumber(movie.number_of_seasons,1,100)||0;
-      if(!Object.keys(by).length)for(var j=1;j<=count;j++)by[j]={season_number:j};
-      if(!Object.keys(by).length)by[1]={season_number:1,episode_count:movie.number_of_episodes};
-      function seasonPage(){
-        var rows=Object.keys(by).map(Number).sort(function(a,b){return a-b;}).map(function(n){
-          return {t:n===0?'Спецвыпуски':('Сезон '+n),f:function(){loadEpisodes(n);}};
-        });
-        rows.push({t:'Искать все раздачи сериала',f:function(){go(null);}});
-        if(cancel)rows.push({t:'Назад',f:cancel});
-        show('Выбор сезона',rows,cancel);
-      }
-      function loadEpisodes(n){
-        var finished=false, timeout=setTimeout(function(){done(null);},6500);
-        function done(payload){
-          if(finished)return;
-          finished=true;clearTimeout(timeout);
-          var episodes=payload&&payload[n]&&payload[n].episodes;
-          var keyed=Object.create(null);
-          if(Array.isArray(episodes))episodes.forEach(function(ep){
-            var i=typedNumber(ep.episode_number,1,10000);if(i!==null)keyed[i]=ep;
-          });
-          if(!Object.keys(keyed).length){
-            var total=typedNumber(by[n].episode_count,1,500)||0;
-            for(var k=1;k<=total;k++)keyed[k]={};
-          }
-          var numbers=Object.keys(keyed).map(Number).sort(function(a,b){return a-b;});
-          if(!numbers.length)return show('Список серий недоступен',[{t:'Раздачи сезона '+n,f:function(){go({season:n});}},{t:'Назад',f:seasonPage}],seasonPage);
-          var page=0;
-          function episodePage(){
-            var rows=numbers.slice(page*24,(page+1)*24).map(function(i){
-              var name=keyed[i].name||'';
-              return {t:'Серия '+i+(name?' · '+name:''),art:episodeArt(keyed[i],movie),f:function(){go({season:n,episode:i,name:name,episodeNumbers:numbers});}};
-            });
-            if(page)rows.unshift({t:'Предыдущие серии',f:function(){page--;episodePage();}});
-            if((page+1)*24<numbers.length)rows.push({t:'Следующие серии',f:function(){page++;episodePage();}});
-            rows.push({t:'Все раздачи сезона',f:function(){go({season:n,episodeNumbers:numbers});}});
-            show('Сезон '+n+' · выбери серию',rows,seasonPage,true);
-          }
-          episodePage();
-        }
-        try{if(movie.id&&L.Api&&typeof L.Api.seasons==='function')L.Api.seasons(movie,[n],done);else done(null);}
-        catch(_){done(null);}
-      }
-      seasonPage();
-    }
-    async function seriesSearch(q,eps,opts){
-      var terms=episodeQueries(q,eps.season,eps.episode,eps.name);
-      if(!terms.length)terms=[q+' сезон '+eps.season,q];
-      if(terms.length===4)terms.splice(2,1);
-      var out={entries:[],failures:[],sources:[]}, seen=Object.create(null), stats=Object.create(null);
-      for(var i=0;i<terms.length;i++){
-        var row=await search(terms[i],opts);
-        row.entries.forEach(function(it){
-          var old=seen[it.hash];
-          if(!old){seen[it.hash]=it;out.entries.push(it);}
-          else {
-            old.seeds=Math.max(old.seeds,it.seeds);
-            it.sources.forEach(function(s){if(old.sources.indexOf(s)===-1)old.sources.push(s);});
-            if(it.magnet.length>old.magnet.length)old.magnet=it.magnet;
-          }
-        });
-        row.sources.forEach(function(s){
-          var old=stats[s.name];
-          if(!old){stats[s.name]=Object.assign({},s);return;}
-          old.count+=s.count;if(!s.error)old.error='';
-        });
-        // Do not open torrents or query additional providers just to benchmark a result.
-      }
-      var allowed=out.entries.filter(function(it){
-        var markers=readEpisodeMarkers(it.title);
-        return !markers.length||markers.some(function(m){
-          return m.season===eps.season&&(!eps.episode||m.episodes.indexOf(eps.episode)>=0);
-        });
-      });
-      out.entries=allowed;
-      out.sources=Object.keys(stats).map(function(key){return stats[key];});
-      out.failures=out.sources.filter(function(s){return !!s.error;}).map(function(s){return s.name;});
-      return out;
-    }
-    function listing(res,q,movie,eps) {
+    function listing(res,q,movie,serial) {
       var screen=null;
       function present(title,rows,meta){
         if(!hasScreen)return show(title,rows);
@@ -851,7 +821,7 @@
           var tag=[o.resolution,o.range,o.quality,o.audio,o.size].filter(Boolean).join(' · ');
           var m=isFresh(o,Date.now())?o.measured:null;
           var speed=m?' · было '+m.mbps.toFixed(1)+' Мбит/с':'';
-          menu.push({release:o,measurement:m,t:(tag?'['+tag+'] ':'')+o.title+' · сиды '+o.seeds+speed,f:function(){options(o);}});
+          menu.push({release:o,measurement:m,t:(tag?'['+tag+'] ':'')+o.title+' · сиды '+o.seeds+speed,f:function(){if(serial)seriesFiles(o);else options(o);}});
         });
         if((page+1)*pageSize<ranked.length)menu.push({t:'Следующая страница ▶',f:function(){page++;list();}});
         if(!ranked.length)menu.push({t:'Нет раздач под фильтр — показать все',f:function(){selection.resolution='all';selection.format='all';selection.hideCam=false;page=0;list();}});
@@ -890,50 +860,60 @@
           finally {clearTimeout(timeLimit);batch=null;if(!launching)list();}
         }());
       }
-      function options(o) {
-        var m=isFresh(o,Date.now())?o.measured:null;
-        var title=m?o.sources.join(', ')+' · входящая скорость '+m.mbps.toFixed(1)+' Мбит/с':
-          o.sources.join(', ')+' · скорость ещё не наблюдалась';
-        var actions=[];
-        function seriesFiles(buffer){
-          if(launching)return toast('Уже открываю раздачу');
-          if(!playbackBase(true))return toast('В Lampa должен быть выбран TorrServer на этом телевизоре');
-          if(batch)batch.abort();
-          launching=true;
-          var ctl=new AbortController(), hasLoading=L.Loading&&typeof L.Loading.start==='function'&&typeof L.Loading.stop==='function'&&typeof L.Loading.setProgress==='function';
-          restorePlaybackFocus(L,screen);
-          if(hasLoading)L.Loading.start(function(){ctl.abort();},'Получаю список серий…');
-          findVideos(o,ctl.signal).then(function(files){
-            if(ctl.signal.aborted)return;
-            var nativeMap=nativeEpisodeMap(L,files,movie,eps&&eps.season);
-            var target=eps&&eps.episode?selectSeriesFile(files,eps.season,eps.episode,nativeMap):null;
-            if(hasLoading)L.Loading.stop();
-            if(target)return openSeriesFile(target,files,true,buffer,nativeMap);
-            var sorted=files.slice().sort(function(a,b){
-              return String(a.path||a.name).localeCompare(String(b.path||b.name),undefined,{numeric:true});
+      function seriesFiles(o){
+        if(launching||serialLaunching)return toast('Уже открываю раздачу');
+        if(!playbackBase(true))return toast('В Lampa должен быть выбран TorrServer на этом телевизоре');
+        if(batch)batch.abort();
+        launching=true;
+        var ctl=new AbortController(), loading=L.Loading&&typeof L.Loading.start==='function'&&typeof L.Loading.stop==='function';
+        if(loading)L.Loading.start(function(){ctl.abort();},'Получаю список серий…');
+        findVideos(o,ctl.signal).then(function(files){
+          if(ctl.signal.aborted){if(loading)L.Loading.stop();return;}
+          var data=releaseEpisodeRows(L,files,movie,o.title), meta=Object.create(null);
+          var seasonIds=Array.from(new Set(data.rows.map(function(row){return row.season;}).filter(function(n){return n!==null;}))).slice(0,20);
+          var filePage=0, started=false, timer, resolved;
+          var ready=new Promise(function(done){resolved=done;});
+          function open(){
+            if(started)return;
+            if(ctl.signal.aborted||(screen&&screen.dead)||(screen&&screen.isActive&&!screen.isActive())){started=true;clearTimeout(timer);if(loading)L.Loading.stop();resolved();return;}
+            started=true;clearTimeout(timer);if(loading)L.Loading.stop();choose();resolved();
+          }
+          function choose(){
+            var rows=data.rows.slice(filePage*24,(filePage+1)*24).map(function(row){
+              var ep=meta[row.season+':'+row.episode]||{};
+              var num=row.numbers.length>1?row.numbers.join(', '):row.episode;
+              var label=row.episode===null?row.name:
+                'Сезон '+row.season+' · '+(row.numbers.length>1?'Серии ':'Серия ')+num+
+                (ep.name?' · '+ep.name:'')+(row.ambiguous?' · '+row.name:'');
+              return {t:label,art:episodeArt(ep,movie),f:function(){openSeriesFile(o,row,files,data.maps[row.season]);}};
             });
-            var filePage=0;
-            function chooseFile(){
-              var rows=sorted.slice(filePage*24,(filePage+1)*24).map(function(file){
-                return {t:String(file.path||file.name).split(/[\\/]/).pop(),f:function(){openSeriesFile(file,files,false,buffer,nativeMap);}};
-              });
-              if(filePage)rows.unshift({t:'Предыдущие файлы',f:function(){filePage--;chooseFile();}});
-              if((filePage+1)*24<sorted.length)rows.push({t:'Следующие файлы',f:function(){filePage++;chooseFile();}});
-              show(eps&&eps.episode?'Серия не распознана · выбери файл':'Выбери серию из раздачи',rows,function(){options(o);});
-            }
-            chooseFile();
-          },function(e){
-            if(hasLoading)L.Loading.stop();if(!ctl.signal.aborted)toast(e.message);
-          }).finally(function(){launching=false;});
-        }
-        async function openSeriesFile(file,files,exact,buffer,nativeMap){
+            if(filePage)rows.unshift({t:'Предыдущие серии',f:function(){filePage--;choose();}});
+            if((filePage+1)*24<data.rows.length)rows.push({t:'Следующие серии',f:function(){filePage++;choose();}});
+            show('Серии в раздаче',rows,screen?function(){restorePlaybackFocus(L,screen);}:list,true);
+          }
+          function metadata(payload){
+            seasonIds.forEach(function(n){
+              var eps=payload&&payload[n]&&payload[n].episodes;
+              if(Array.isArray(eps))eps.forEach(function(ep){if(ep&&Number(ep.episode_number)>0)meta[n+':'+ep.episode_number]=ep;});
+            });
+            open();
+          }
+          if(!seasonIds.length||!movie.id||!L.Api||typeof L.Api.seasons!=='function'){open();return ready;}
+          timer=setTimeout(open,1500);
+          try{L.Api.seasons(movie,seasonIds,metadata);}catch(_){open();}
+          return ready;
+        }).catch(function(e){
+          if(loading)L.Loading.stop();
+          if(!ctl.signal.aborted)toast(e.message);
+        }).finally(function(){launching=false;});
+      }
+      async function openSeriesFile(o,row,files,nativeMap){
           if(serialLaunching)return toast('Уже запускаю серию');
           serialLaunching=true;
           try {
-          var mark=readEpisodeMarkers(file.path||file.name);
-          var season=exact?eps.season:mark.length===1?mark[0].season:nativeMap[file.id]?eps.season:null;
-          var episode=exact?eps.episode:mark.length===1&&mark[0].episodes.length===1?mark[0].episodes[0]:nativeMap[file.id]||null;
-          var ordered=season!==null&&episode!==null ? episodeQueue(files,file,season,episode,eps&&season===eps.season?eps.episodeNumbers:null,nativeMap) : [{file:file,episode:null}];
+          var file=row.file, season=row.season, episode=row.episode;
+          var ordered=season!==null&&episode!==null&&!row.ambiguous ?
+            episodeQueue(files,file,season,episode,null,nativeMap) : [{file:file,episode:episode}];
           var queue=ordered.map(function(x){
             var title=x.episode===null?String(x.file.path||x.file.name).split(/[\\/]/).pop():('Сезон '+season+' · Серия '+x.episode);
             var entry={title:escape(title),url:stream(o,x.file),torrent_hash:o.hash,id:Number(x.file.id),season:season,episode:x.episode,card:movie,path:x.file.path||x.file.name};
@@ -941,9 +921,9 @@
             return entry;
           });
           var ctrl=new AbortController(), hw=L.Loading&&typeof L.Loading.start==='function'&&typeof L.Loading.setProgress==='function'&&typeof L.Loading.stop==='function';
-          if(buffer&&!hw)return toast('В этой версии Lampa недоступно окно предзагрузки серии');
+          if(!hw)return toast('В этой версии Lampa недоступно окно предзагрузки серии');
           restorePlaybackFocus(L,screen);
-          if(buffer){
+          {
             L.Loading.start(function(){ctrl.abort();},'Предзагрузка серии…',{media:queue[0]});
             try{await preloadEpisode(o,file,L,ctrl.signal);}
             catch(e){if(!ctrl.signal.aborted)toast(e.message);return;}
@@ -957,17 +937,20 @@
           }
           } catch(e){toast(e.message);} finally{serialLaunching=false;}
         }
+      function options(o) {
+        var m=isFresh(o,Date.now())?o.measured:null;
+        var title=m?o.sources.join(', ')+' · входящая скорость '+m.mbps.toFixed(1)+' Мбит/с':
+          o.sources.join(', ')+' · скорость ещё не наблюдалась';
+        var actions=[];
         if(m)actions.push({t:'Наблюдение: '+m.seconds.toFixed(1)+' с · минимум '+m.lowMbps.toFixed(1)+
           ' Мбит/с · паузы '+m.stalled+'/'+m.intervals,f:function(){options(o);}});
         actions.push(
           {t:'Прочитать статистику, не запуская раздачу',f:function(){runObserve([o]);}},
           {t:'Смотреть с предзагрузкой',f:function(){
             if(batch)batch.abort();
-            if(eps)return seriesFiles(true);
             try{nativeTorrent(L,o,movie);}catch(e){toast(e.message);list();}
           }},
           {t:'Смотреть без предзагрузки',f:async function(){
-            if(eps)return seriesFiles(false);
             if(launching)return toast('Уже запускаю просмотр');
             if(batch)batch.abort();
             launching=true;
@@ -999,20 +982,16 @@
       el.on('hover:enter',function(){
         var names=[movie.title||movie.name,movie.original_title||movie.original_name].filter(function(x,i,a){return x&&a.indexOf(x)===i;});
         var serial=movie.media_type==='tv'||movie.number_of_seasons>0||Array.isArray(movie.seasons)&&movie.seasons.length>0||!!(movie.first_air_date&&!movie.release_date);
-        function work(q,eps){
+        function work(q){
           toast('Ищу через TorrServer на телевизоре…');
           var opts={L:on(setting('labtv_parser',false))?L:null};
-          (eps?seriesSearch(q,eps,opts):search(q,opts)).then(function(r){
-            var label=q+(eps?' · Сезон '+eps.season+(eps.episode?' · Серия '+eps.episode:''):'');
-            listing(r,label,movie,eps||(serial?{}:null));
+          (serial?searchSeriesReleases(names,opts):search(q,opts)).then(function(r){
+            listing(r,q,movie,serial);
           }).catch(function(e){toast(e.message);});
         }
-        function chooseName(eps){
-          if(names.length===1)return work(names[0],eps);
-          if(names.length)show('Поиск по названию',names.map(function(q){return {t:q,f:function(){work(q,eps);}};}));
-        }
-        if(serial)return seasonPicker(movie,chooseName);
-        chooseName(null);
+        if(!names.length)return;
+        if(serial||names.length===1)return work(names[0]);
+        show('Поиск по названию',names.map(function(q){return {t:q,f:function(){work(q);}};}));
       });
       var watch=direct.length?direct.find('.button--play').first():null;
       if(watch&&watch.length)el.insertAfter(watch);
@@ -1041,7 +1020,7 @@
       }
     });
   }
-  if(typeof module==='object'&&module.exports) module.exports={episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
+  if(typeof module==='object'&&module.exports) module.exports={releaseEpisodeRows:releaseEpisodeRows,searchSeriesReleases:searchSeriesReleases,episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
   if(root.Lampa && root.Lampa.Listener) {
     installPosterRecovery();
     if(root.appready)boot();
