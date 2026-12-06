@@ -1,4 +1,4 @@
-/* Torrent Lab TV 2.7.1: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 2.7.2: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -524,25 +524,31 @@
       var ctl=L.Controller, $=root.$, Screen=params.labScreen;
       var frame=$('<div class="torrent-lab-tv-full"></div>');
       var css=$('<style></style>').text(
-        '.torrent-lab-tv-full{width:100%;padding:1em 2em;box-sizing:border-box}' +
-        '.torrent-lab-tv-full .lab-head{font-size:1.55em;font-weight:650;line-height:1.25;color:#f5fbff}' +
-        '.torrent-lab-tv-full .lab-sub{font-size:.88em;color:#a8c2d1;margin:.25em 0 .75em}' +
-        '.torrent-lab-tv-full .lab-tools{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.75em}' +
+        '.torrent-lab-tv-full{width:100%;padding:1.15em 2em 0;box-sizing:border-box}' +
+        '.torrent-lab-tv-full .lab-head{font-size:1.65em;font-weight:650;line-height:1.25;color:#f5fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-sub{font-size:.77em;color:#a6b5c5;line-height:1.35;margin:.38em 0 .85em}' +
+        '.torrent-lab-tv-full .lab-tools{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.72em}' +
         '.torrent-lab-tv-full .lab-tools:empty{display:none}' +
-        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#7bbbd6 transparent}' +
+        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#7793a9 transparent}' +
         '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{width:5px}' +
-        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#7bbbd6;border-radius:4px}' +
-        '.torrent-lab-tv-full .lab-items{display:flex;flex-direction:column;gap:.52em;padding:0 6px .75em 0;box-sizing:border-box}' +
-        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#192934!important;color:#e3edf3!important;border-radius:.54em;transition:none!important}' +
-        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#b9ecff!important;background:#244f68!important;box-shadow:inset 4px 0 0 #72d9ff!important;color:#fff!important}' +
-        '.torrent-lab-tv-full .lab-tool{padding:.49em .95em;font-size:.95em}' +
-        '.torrent-lab-tv-full .lab-row{display:flex;align-items:center;gap:1em;padding:.57em .8em;min-height:3.1em}' +
-        '.torrent-lab-tv-full .lab-left{flex:1;min-width:0}' +
-        '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:1.02em;line-height:1.32;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}' +
-        '.torrent-lab-tv-full .lab-meta{color:#acc5d5;font-size:.82em;line-height:1.3;margin-top:.24em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        '.torrent-lab-tv-full .lab-tag{display:inline-block;color:#ddf6ff;background:#31586a;border-radius:.28em;padding:.05em .37em;margin-right:.45em;font-weight:600}' +
-        '.torrent-lab-tv-full .lab-seeds{white-space:nowrap;color:#a2e8c1;font-size:.88em;font-weight:600;min-width:5.2em;text-align:right}' +
-        '.torrent-lab-tv-full .lab-bottom{padding:.65em .9em}'
+        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#7793a9;border-radius:4px}' +
+        '.torrent-lab-tv-full .lab-items{display:flex;flex-direction:column;gap:.38em;padding:0 6px .6em 0;box-sizing:border-box}' +
+        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#19232f!important;color:#e3edf3!important;border-radius:.54em;transition:none!important}' +
+        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#9bdfff!important;background:#223b50!important;box-shadow:inset 4px 0 0 #83d9ff!important;color:#fff!important}' +
+        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#1c2936!important}' +
+        '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.43em .65em;min-height:3.1em}' +
+        '.torrent-lab-tv-full .lab-left{min-width:0}' +
+        '.torrent-lab-tv-full .lab-title{color:#f4f9fc;font-size:.97em;font-weight:620;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}' +
+        '.torrent-lab-tv-full .lab-meta{color:#adbece;font-size:.71em;line-height:1.25;margin-top:.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-meta:empty{display:none}' +
+        '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#def1ff;background:#30445a;border-radius:.35em;padding:.24em .44em;letter-spacing:.015em;font-weight:700}' +
+        '.torrent-lab-tv-full .lab-tag.is-uhd{color:#e1faff;background:#245269}' +
+        '.torrent-lab-tv-full .lab-tag.is-unknown{color:#adc0d0;background:transparent}' +
+        '.torrent-lab-tv-full .lab-stat{white-space:nowrap;text-align:right;font-size:.83em;font-weight:650;color:#f0f6fc;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.10em;color:#a8bccd;font-size:.72em;font-weight:450}' +
+        '.torrent-lab-tv-full .lab-seeds{color:#b4edcf}' +
+        '.torrent-lab-tv-full .lab-bottom{padding:.55em .75em;font-size:.88em}' +
+        '@media(max-width:780px){.torrent-lab-tv-full{padding:.8em .65em 0}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.48em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
       );
       var header=$('<div class="lab-head"></div>');
       var sub=$('<div class="lab-sub"></div>');
@@ -599,8 +605,8 @@
         meta=meta||{};
         var newPage=lastTitle!==title;
         lastTitle=title;
-        header.text(title.replace(/^Торрент Lab TV:\s*/,''));
-        sub.text((typeof meta.count==='number'?'Раздач: '+meta.count+' · ':'')+(meta.rule||'')+'    ↑ фильтры · ← → выбор кнопки');
+        header.text(meta.title||title.replace(/^Торрент Lab TV:\s*/,''));
+        sub.text([typeof meta.count==='number'?'Раздач: '+meta.count:'',meta.rule,meta.page].filter(Boolean).join('  ·  '));
         content.empty();tools.empty();
         var top=rows.filter(function(r){return r.tool;});
         var list=rows.filter(function(r){return !r.tool;});
@@ -614,10 +620,14 @@
             var o=r.release, m=r.measurement;
             var left=$('<div class="lab-left"></div>');
             var desc=$('<div class="lab-meta"></div>');
-            if(o.resolution)desc.append($('<span class="lab-tag"></span>').text(o.resolution));
-            desc.append($('<span></span>').text([o.range,o.quality,o.audio,o.size,m?'было '+m.mbps.toFixed(1)+' Мбит/с':''].filter(Boolean).join(' · ')));
+            var tag=$('<div class="lab-tag"></div>').text(o.resolution||'—');
+            if(o.resolution==='4K')tag.addClass('is-uhd');
+            if(!o.resolution)tag.addClass('is-unknown').attr('aria-label','Разрешение не указано');
+            desc.text([o.range,o.quality,o.audio,m?'Замер: '+m.mbps.toFixed(1)+' Мбит/с':''].filter(Boolean).join('  ·  '));
             left.append($('<div class="lab-title"></div>').text(o.title),desc);
-            label.addClass('lab-row').append(left,$('<div class="lab-seeds"></div>').text(o.seeds+' сидов'));
+            var size=$('<div class="lab-stat lab-size"></div>').text(o.size||'—').append($('<small></small>').text('Размер'));
+            var seeds=$('<div class="lab-stat lab-seeds"></div>').text(o.seeds).append($('<small></small>').text('Сиды'));
+            label.addClass('lab-row').append(tag,left,size,seeds);
             content.append(label);
           }else{
             label.addClass('lab-bottom').text(r.t);
@@ -842,7 +852,7 @@
         if((page+1)*pageSize<ranked.length)menu.push({t:'Следующая страница ▶',f:function(){page++;list();}});
         if(!ranked.length)menu.push({t:'Нет раздач под фильтр — показать все',f:function(){selection.resolution='all';selection.format='all';selection.hideCam=false;page=0;list();}});
         present('Торрент Lab TV: '+q+(ranked.length>pageSize?' · '+(page+1)+'/'+Math.ceil(ranked.length/pageSize):''),menu,{
-  count:ranked.length,rule:({high:'4K и 1080p','4k':'4K','1080':'1080p',all:'все разрешения'}[selection.resolution])
+  title:q,page:ranked.length>pageSize?'Страница '+(page+1)+' из '+Math.ceil(ranked.length/pageSize):'',count:ranked.length,rule:({high:'4K и 1080p','4k':'4K','1080':'1080p',all:'все разрешения'}[selection.resolution])
 });
       }
       function filters() {
