@@ -1,4 +1,4 @@
-/* Torrent Lab TV 3.1.0: Lampa extension. Local TorrServer only; no companion server. */
+/* Torrent Lab TV 3.1.1: Lampa extension. Local TorrServer only; no companion server. */
 (function (root) {
   'use strict';
   var local = 'http://127.0.0.1:8090';
@@ -806,41 +806,46 @@
       var frame=$('<div class="torrent-lab-tv-full"></div>');
       var rowHeight=5.35, stride=rowHeight+.38;
       var css=$('<style></style>').text(
-        '.torrent-lab-tv-full{width:100%;padding:1.15em 2em 0;box-sizing:border-box}' +
-        '.torrent-lab-tv-full .lab-head{font-size:1.65em;font-weight:650;line-height:1.25;color:#f2eee7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        '.torrent-lab-tv-full .lab-sub{font-size:.77em;color:#aeb4be;line-height:1.35;margin:.38em 0 .85em}' +
-        '.torrent-lab-tv-full .lab-tools{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.72em}' +
+        '.torrent-lab-tv-full{width:100%;padding:1.05em 2em 0;box-sizing:border-box;background:linear-gradient(135deg,#242527,#1c1e20 67%,#222427);color:#f5f5f4}' +
+        '.torrent-lab-tv-full .lab-shell{margin:0 3px .74em 0;padding:.82em 1em .74em;border-radius:.9em;background:#333537;background:linear-gradient(115deg,#3b3e40,#303234 68%);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px rgba(255,255,255,.08)}' +
+        '.torrent-lab-tv-full .lab-head{font-size:1.68em;font-weight:600;line-height:1.17;color:#fafafa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-sub{font-size:.77em;color:#d0d2d3;line-height:1.34;margin:.34em 0 .58em}' +
+        '.torrent-lab-tv-full .lab-tools{display:flex;flex-wrap:wrap;gap:.45em}' +
         '.torrent-lab-tv-full .lab-tools:empty{display:none}' +
-        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#687783 transparent}' +
+        '.torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#797d80 transparent}' +
         '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{width:5px}' +
-        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#687783;border-radius:4px}' +
+        '.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#797d80;border-radius:4px}' +
         '.torrent-lab-tv-full .lab-items{position:relative;box-sizing:border-box}' +
         '.torrent-lab-tv-full .lab-items>.lab-button{position:absolute;left:0;right:6px;height:' + rowHeight + 'em;overflow:hidden}' +
-        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;background:#242a34!important;color:#e4e6eb!important;border-radius:.54em;transition:none!important}' +
-        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#93d3b9!important;background:#2b413d!important;box-shadow:inset 4px 0 0 #93d3b9!important;color:#f8f6f1!important}' +
-        '.torrent-lab-tv-full .lab-tool{padding:.42em .74em;font-size:.81em;background:#2c333e!important;white-space:nowrap}' +
-        '.torrent-lab-tv-full .lab-tool.lab-selected:not(.lab-current){background:#354b45!important;color:#dbf0e5!important}' +
+        '.torrent-lab-tv-full .lab-button{box-sizing:border-box;border:2px solid rgba(255,255,255,.08)!important;outline:none!important;box-shadow:none!important;background:#282a2d!important;color:#ededed!important;border-radius:.76em;transition:none!important}' +
+        '.torrent-lab-tv-full .lab-button.lab-current{border-color:#fff!important;background:#424649!important;box-shadow:inset 0 0 0 2px #292b2d!important;color:#fff!important}' +
+        '.torrent-lab-tv-full .lab-tool{padding:.49em .83em;font-size:.81em;background:#292b2d!important;white-space:nowrap;border-radius:2em}' +
+        '.torrent-lab-tv-full .lab-tool.lab-selected:not(.lab-current){background:#50555a!important;color:#fff!important;border-color:#747a80!important}' +
         '.torrent-lab-tv-full .lab-tool.lab-more{margin-left:auto}' +
-        '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.38em .65em;min-height:0}' +
+        '.torrent-lab-tv-full .lab-row{display:grid;grid-template-columns:4.15em minmax(0,1fr) 5.3em 3.25em;align-items:center;gap:.78em;padding:.43em .82em;min-height:0}' +
         '.torrent-lab-tv-full .lab-left{min-width:0}' +
-        '.torrent-lab-tv-full .lab-title{color:#f2eee7;font-size:.97em;font-weight:620;line-height:1.2;max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
-        '.torrent-lab-tv-full .lab-meta{color:#bac3ca;font-size:.71em;line-height:1.2;max-height:2.4em;margin-top:.21em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
+        '.torrent-lab-tv-full .lab-title{color:#f8f8f8;font-size:.97em;font-weight:600;line-height:1.2;max-height:2.4em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
+        '.torrent-lab-tv-full .lab-meta{color:#d1d3d5;font-size:.71em;line-height:1.2;max-height:2.4em;margin-top:.24em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}' +
         '.torrent-lab-tv-full .lab-meta:empty{display:none}' +
-        '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#e1e9f6;background:#3a485e;border-radius:.35em;padding:.24em .44em;letter-spacing:.015em;font-weight:700}' +
-        '.torrent-lab-tv-full .lab-tag.is-uhd{color:#f2dfb6;background:#4e4330}' +
-        '.torrent-lab-tv-full .lab-tag.is-unknown{color:#bac3ca;background:transparent}' +
-        '.torrent-lab-tv-full .lab-stat{white-space:nowrap;text-align:right;font-size:.83em;font-weight:650;color:#edeef2;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}' +
-        '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.10em;color:#aeb8c2;font-size:.72em;font-weight:450}' +
-        '.torrent-lab-tv-full .lab-seeds{color:#bad9cc}' +
-        '.torrent-lab-tv-full .lab-bottom{padding:.55em .75em;display:flex;align-items:center}' +
-        '@media(max-width:780px){.torrent-lab-tv-full{padding:.8em .65em 0}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.38em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
+        '.torrent-lab-tv-full .lab-tag{text-align:center;justify-self:start;white-space:nowrap;font-size:.77em;color:#ededed;background:#3a3d40;border:1px solid #52565a;border-radius:2em;padding:.24em .44em;letter-spacing:.015em;font-weight:650}' +
+        '.torrent-lab-tv-full .lab-tag.is-uhd{color:#f3e5b3;background:#484031;border-color:#6b5a3f}' +
+        '.torrent-lab-tv-full .lab-tag.is-unknown{color:#d0d2d5;background:transparent;border-color:transparent}' +
+        '.torrent-lab-tv-full .lab-stat{white-space:nowrap;text-align:right;font-size:.83em;font-weight:650;color:#f1f1f2;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}' +
+        '.torrent-lab-tv-full .lab-stat small{display:block;margin-top:.12em;color:#d0d2d4;font-size:.72em;font-weight:450}' +
+        '.torrent-lab-tv-full .lab-seeds{color:#c6e2d2}' +
+        '.torrent-lab-tv-full .lab-bottom{padding:.55em .85em;display:flex;align-items:center}' +
+        '.torrent-lab-tv-full .lab-continue{gap:.7em;font-weight:600;background:#303a38!important;border-color:#485b54!important}' +
+        '.torrent-lab-tv-full .lab-continue:before{content:"";flex:none;width:0;height:0;border-top:.30em solid transparent;border-bottom:.30em solid transparent;border-left:.47em solid #d5efdc}' +
+        '.torrent-lab-tv-full .lab-continue>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.24;min-width:0}' +
+        '@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){.torrent-lab-tv-full .lab-shell{background:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}}' +
+        '@media(max-width:780px){.torrent-lab-tv-full{padding:.7em .62em 0}.torrent-lab-tv-full .lab-shell{padding:.58em .65em .56em}.torrent-lab-tv-full .lab-head{font-size:1.37em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.38em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
       );
       var header=$('<div class="lab-head"></div>');
       var sub=$('<div class="lab-sub"></div>');
       var tools=$('<div class="lab-tools"></div>');
       var viewport=$('<div class="lab-viewport"></div>');
       var content=$('<div class="lab-items"></div>');
-      frame.append(css,header,sub,tools,viewport);
+      frame.append(css,$('<div class="lab-shell"></div>').append(header,sub,tools),viewport);
       viewport.append(content);
       var last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer, pending=[], makeWindow=null, scrollListener, total=0;
       function keepVisible(row){
@@ -926,7 +931,9 @@
             var seeds=$('<div class="lab-stat lab-seeds"></div>').text(o.seeds).append($('<small></small>').text('Сиды'));
             label.addClass('lab-row').append(tag,left,size,seeds);
           }else{
-            label.addClass('lab-bottom').text(r.t);
+            label.addClass('lab-bottom');
+            if(r.key==='lab-continue')label.addClass('lab-continue').append($('<span></span>').text(r.t));
+            else label.text(r.t);
           }
           if(!r.tool){
             var next=i+1;
@@ -1117,7 +1124,7 @@
               img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';
               img.loading=images?'eager':'lazy';
               img.style.width='6em';img.style.height='3.375em';img.style.objectFit='cover';
-              img.style.backgroundColor='#323842';
+              img.style.backgroundColor='#323436';img.style.borderRadius='.48em';
             }
             function refresh(){
               if(!img||!visible||content===a.art.url)return;
