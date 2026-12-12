@@ -46,5 +46,12 @@ let movie=a.cardIdentity({title:'Ле-Ман',original_title:'Le Mans',release_d
 test('exclude wrong film year',!a.normalize([{source:'A',rows:[{...row,Title:'Ford v Ferrari Le Mans 66 2019 UHD BluRay'}]}],movie).length);
 test('keep correct movie year',a.normalize([{source:'A',rows:[{...row,Title:'Le Mans 1971 BluRay 1080p'}]}],movie).length===1);
 
+
+for(const title of ['American.Thunder.NASCAR.to.Le.Mans.2025.1080p.WEB','Asian Le Mans Series 2019 2020 R01','Asian Le Mans Series 2019 20 Round04','Le Mans 66 (2019 ITA/ENG)','Le Mans 66 2019 ITA ENG']){
+  test('year '+title,!a.normalize([{source:'A',rows:[{...row,Title:title}]}],movie).length)
+}
+for(const title of ['Le Mans 1971 Remastered 2019 1080p','Le Mans 1971 BluRay','Le Mans 1080p']){
+  test('retain '+title,a.normalize([{source:'A',rows:[{...row,Title:title}]}],movie).length===1)
+}
 console.log(n,'passed')
 }})()

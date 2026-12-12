@@ -236,10 +236,17 @@
         }
         labels.seasons=releaseSeasons(title);labels.russian=labels.audioState==='ru';
         if(!labels.releaseYear&&card&&card.mediaType==='movie'&&card.releaseYear){
-          // A bare year immediately before a video tag is usually the release year.
-          var suffix=title.match(/\s((?:19|20)\d{2})[ ._-]+(?=(?:UHD|Blu[ .-]?ray|BDRip|WEB[ .-]?(?:DL|Rip)|REMUX|2160p|1080p|720p)\b)/i);
-          if(suffix&&!(card.names||[]).some(function(name){return String(name).endsWith(suffix[1]);})){
-            labels.releaseYear=Number(suffix[1]);labels.yearSource='title';
+          // Ignore years in the work's own title, remaster notes and ambiguous release names.
+          var tokens=title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/);
+          var namedYears=(card.names||[]).join(' ').match(/(?:19|20)\d{2}/g)||[];
+          var candidates=tokens.filter(function(token,i){
+            if(!i||!/^(?:19|20)\d{2}$/.test(token)||namedYears.indexOf(token)>=0)return false;
+            if(/^(?:remaster(?:ed)?|реставрация|реставрации|edition)$/.test(tokens[i-1]))return false;
+            if(Number(tokens[i+1])===(Number(token)+1)%100&&/^round/.test(tokens[i+2]))return true;
+            return /^(?:uhd|blu|bluray|bdrip|web|webdl|webrip|remux|2160p|1080p|720p|ita|eng|rus|fra|ger|jpn|esp|spa|dub|multi|r\d{2}|round\d{1,2})$/.test(tokens[i+1]||'');
+          });
+          if(candidates.length===1&&tokens.indexOf(String(card.releaseYear))<0){
+            labels.releaseYear=Number(candidates[0]);labels.yearSource='title';
           }
         }
         if(!compatibleRelease(labels,card))return;
