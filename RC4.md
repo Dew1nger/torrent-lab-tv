@@ -2,11 +2,9 @@
 
 Проверочная ветка для Android TV. Файлы Home и Public используют локальный TorrServer. Устанавливайте только одну сборку. Не включайте RC3 и RC4 одновременно.
 
-- [Home](https://rawcdn.githack.com/dew1nger/torrent-lab-tv/2bc97186f11029e7e997afab60b8d0af666d90b9/torrent-lab-tv-home-3.2.0-rc.4.js?local=0.0.0.0)
-- [Public](https://rawcdn.githack.com/dew1nger/torrent-lab-tv/2bc97186f11029e7e997afab60b8d0af666d90b9/torrent-lab-tv-public-3.2.0-rc.4.js?local=0.0.0.0)
+- [Home](https://rawcdn.githack.com/dew1nger/torrent-lab-tv/b71ce9a3bd6c8cee33928b1448966330e0d67326/torrent-lab-tv-home-3.2.0-rc.4.js?local=0.0.0.0)
+- [Public](https://rawcdn.githack.com/dew1nger/torrent-lab-tv/b71ce9a3bd6c8cee33928b1448966330e0d67326/torrent-lab-tv-public-3.2.0-rc.4.js?local=0.0.0.0)
 
 В настройках Lampa появится версия сборки. Экономный режим отключает оформление фона, миниатюры серий и повторную загрузку постеров после перезапуска. На строке раздачи нажмите → для исходного названия и ← для возврата. Продолжение для отсутствующих в текущей выдаче раздач доступно через «Ещё».
 
 Сборка выполняется командой `node build.cjs` из двух зафиксированных RC3 и общего набора изменений. Для проверки запустите `node test.cjs`. Зависимости не требуются, используется Node.js 22 или новее. Возврат к RC3 выполняется заменой адреса расширения на соответствующую версию из коммита b203333 и перезапуском Lampa.
-
-
