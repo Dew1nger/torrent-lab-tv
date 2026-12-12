@@ -85,7 +85,7 @@ edit('listing(result,names[0],movie,serial,work,ctrl)',`listing(result,names[0],
               },160);
             })`);
 edit('root.torrentLabTVLoaded=true;', "root.torrentLabTVLoaded=true;root.torrentLabBuild='3.2.0-rc.4 "+kind+"';");
-const css=fs.readFileSync(__dirname+'/cinema.css','utf8'),art=fs.readFileSync(__dirname+'/mountain.svg','utf8');
+const css=fs.readFileSync(__dirname+'/cinema.css','utf8').replace(/\r/g,''),art=fs.readFileSync(__dirname+'/mountain.svg','utf8').replace(/\r/g,'');
 edit("var header=$(",`css.text(css.text()+${JSON.stringify(css)});
       var header=$( `);
 edit("viewport.append(content);",`viewport.append(content);
@@ -119,7 +119,29 @@ edit('function registerScreen(L) {',String.raw`function shortTitle(o){
 edit(".attr('title',o.title).text(o.title)",".attr('title',o.title).text(shortTitle(o))");
 edit('meta.rule,meta.page].filter', "meta.rule,meta.page,pending.length||rows.length?'Удерживайте OK для названия':''].filter");
 
+edit('if(!compatibleRelease(labels,card))return;',String.raw`if(!labels.releaseYear&&card&&card.mediaType==='movie'&&card.releaseYear){
+          // A bare year immediately before a video tag is usually the release year.
+          var suffix=title.match(/\s((?:19|20)\d{2})[ ._-]+(?=(?:UHD|Blu[ .-]?ray|BDRip|WEB[ .-]?(?:DL|Rip)|REMUX|2160p|1080p|720p)\b)/i);
+          if(suffix&&!(card.names||[]).some(function(name){return String(name).endsWith(suffix[1]);})){
+            labels.releaseYear=Number(suffix[1]);labels.yearSource='title';
+          }
+        }
+        if(!compatibleRelease(labels,card))return;`);
+edit('o.codec,o.quality,o.audio].filter','o.codec,o.quality].filter');
+edit("Удерживайте OK для названия","→ Полное название");
+edit("if(last<toolCount)focus(Math.min(toolCount-1,last+1));",`if(last<toolCount)focus(Math.min(toolCount-1,last+1));
+            else if(items[last]&&pending[last-toolCount]&&pending[last-toolCount].release){
+              displayDetails(detailRow===items[last]?null:items[last],pending[last-toolCount].release.title);
+            }`);
+edit("if(last<toolCount)focus(Math.max(0,last-1));","if(detailRow)displayDetails(null);else if(last<toolCount)focus(Math.max(0,last-1));");
+edit("if(keep)menu.push(keep);",`if(keep&&!res.entries.some(function(item){return item.hash===previous.hash;}))keep=null;
+        if(keep)menu.push(keep);`);
+edit("if(batch)rows.push({t:'Остановить замер скорости'",`if(previous&&!res.entries.some(function(item){return item.hash===previous.hash;})){
+          var offline=continueRow();
+          if(offline)rows.push({t:offline.t+' · из истории, отсутствует в выдаче',f:offline.f});
+        }
+        if(batch)rows.push({t:'Остановить замер скорости'`);
+edit("if(!total)return;\n        last=Math.max", "if(!total){position.text('');return;}\n        last=Math.max");
+
 fs.writeFileSync(__dirname+'/torrent-lab-tv-'+kind+'-3.2.0-rc.4.js',s)
 }
-
-

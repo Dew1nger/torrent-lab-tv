@@ -17,3 +17,4 @@
 .torrent-lab-tv-full .lab-stat small{font-size:.78em;color:#d4d0c8}
 .torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#c59b63}
 @media(max-width:780px){.torrent-lab-tv-full{padding:.5em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.7em minmax(0,1fr) 4.6em 3.4em;gap:.45em}.torrent-lab-tv-full .lab-stat{font-size:.8em}.torrent-lab-tv-full .lab-head{font-size:1.5em}}
+.torrent-lab-tv-full .lab-shell>span:empty{display:none}

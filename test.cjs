@@ -42,8 +42,9 @@ global.fetch=async()=>Response.json(Array.from({length:3200},(_,i)=>({...row,See
 await a.searchSeriesReleases(['Stop'],{signal:canceller.signal,onPartial:()=>delivered++});
 test('abort during batch',canceller.signal.aborted&&!delivered);
 
+let movie=a.cardIdentity({title:'Ле-Ман',original_title:'Le Mans',release_date:'1971-06-01',media_type:'movie'});
+test('exclude wrong film year',!a.normalize([{source:'A',rows:[{...row,Title:'Ford v Ferrari Le Mans 66 2019 UHD BluRay'}]}],movie).length);
+test('keep correct movie year',a.normalize([{source:'A',rows:[{...row,Title:'Le Mans 1971 BluRay 1080p'}]}],movie).length===1);
+
 console.log(n,'passed')
 }})()
-
-
-

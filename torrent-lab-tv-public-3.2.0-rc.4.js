@@ -235,6 +235,13 @@
           }
         }
         labels.seasons=releaseSeasons(title);labels.russian=labels.audioState==='ru';
+        if(!labels.releaseYear&&card&&card.mediaType==='movie'&&card.releaseYear){
+          // A bare year immediately before a video tag is usually the release year.
+          var suffix=title.match(/\s((?:19|20)\d{2})[ ._-]+(?=(?:UHD|Blu[ .-]?ray|BDRip|WEB[ .-]?(?:DL|Rip)|REMUX|2160p|1080p|720p)\b)/i);
+          if(suffix&&!(card.names||[]).some(function(name){return String(name).endsWith(suffix[1]);})){
+            labels.releaseYear=Number(suffix[1]);labels.yearSource='title';
+          }
+        }
         if(!compatibleRelease(labels,card))return;
         var source=String(item.Tracker || item.TrackerId || set.source).slice(0,55);
         var n={hash:id,magnet:cleanMagnet(raw,id),title:title,size:sizeText(item.Size),seeds:finite(item.Seed||item.Seeders),sources:[source],
@@ -1494,7 +1501,7 @@
   }
   function shortTitle(o){
     var title=o.title;
-    var tags=[o.resolutionLabel,o.range,o.codec,o.quality,o.audio].filter(function(t){return t&&t.length>=3;});
+    var tags=[o.resolutionLabel,o.range,o.codec,o.quality].filter(function(t){return t&&t.length>=3;});
     return title.split(/\s+/).filter(function(token){
       return !tags.some(function(t){return token.toLowerCase()===t.toLowerCase();});
     }).join(' ').replace(/[|,·\s]+$/,'')||title;
@@ -1548,7 +1555,7 @@
         '@media(max-width:780px){.torrent-lab-tv-full{padding:.7em .62em 0}.torrent-lab-tv-full .lab-shell{padding:.58em .65em .56em}.torrent-lab-tv-full .lab-head{font-size:1.37em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.25em minmax(0,1fr) 4.15em 2.3em;gap:.35em;padding:.38em .5em}.torrent-lab-tv-full .lab-title{font-size:.88em}.torrent-lab-tv-full .lab-stat{font-size:.72em}}'
       );
       var position=$('<span style="float:right;padding:.4em 0;position:relative;background:#211e18;color:#ffce85;border-radius:1em;padding:.35em .8em;font-variant-numeric:tabular-nums"></span>');
-      css.text(css.text()+".torrent-lab-tv-full{background:#121616;color:#fff4df;padding:1em 2em 0;--gold:#ffce85}\n.torrent-lab-tv-full .lab-shell{border:0;border-radius:0;background:#151b1c;position:relative;isolation:isolate;overflow:hidden;padding:.92em 1em .82em;backdrop-filter:none;-webkit-backdrop-filter:none}\n.torrent-lab-tv-full .lab-shell svg{position:absolute;z-index:-1;right:0;top:0;height:100%;width:auto}\n.torrent-lab-tv-full .lab-head{font-family:Georgia,\"Noto Serif\",serif;font-weight:400;font-size:1.9em;color:#fff7e8;text-shadow:0 1px 5px #121414}\n.torrent-lab-tv-full .lab-sub{color:#e1dad0;text-shadow:0 1px 4px #121414;margin:.48em 0 .76em;max-width:79%}\n.torrent-lab-tv-full .lab-button.lab-tool{border-radius:2em;background:#222725!important;color:#fff6e8!important;border:1px solid #494a43!important;font-size:.88em}\n.torrent-lab-tv-full .lab-button.lab-tool.lab-selected{color:var(--gold)!important;background:#453522!important}\n.torrent-lab-tv-full .lab-button.lab-tool.lab-current{background:var(--gold)!important;color:#20190f!important;border-color:#ffe7bd!important}\n.torrent-lab-tv-full .lab-items .lab-button{border:0!important;border-bottom:1px solid #363b39!important;background:#151a1a!important;border-radius:0;padding-left:1em}\n.torrent-lab-tv-full .lab-items .lab-button.lab-current{background:#373128!important;box-shadow:inset .28em 0 var(--gold)!important;color:var(--gold)!important;border-bottom-color:#b9945d!important}\n.torrent-lab-tv-full .lab-row{grid-template-columns:4.7em minmax(0,1fr) 5.7em 4.1em;gap:1em}\n.torrent-lab-tv-full .lab-title{color:#fbf8f2;font-size:1.02em}\n.torrent-lab-tv-full .lab-meta{color:#c9c6bf;font-size:.82em}\n.torrent-lab-tv-full .lab-tag,.torrent-lab-tv-full .lab-tag.is-uhd{border:1px solid #70685a;background:transparent;color:#e1dcd3;border-radius:.32em;font-size:.88em}\n.torrent-lab-tv-full .lab-tag.is-uhd,.torrent-lab-tv-full .lab-current .lab-title,.torrent-lab-tv-full .lab-current .lab-stat,.torrent-lab-tv-full .lab-seeds{color:var(--gold)}\n.torrent-lab-tv-full .lab-stat{font-size:.94em}\n.torrent-lab-tv-full .lab-stat small{font-size:.78em;color:#d4d0c8}\n.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#c59b63}\n@media(max-width:780px){.torrent-lab-tv-full{padding:.5em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.7em minmax(0,1fr) 4.6em 3.4em;gap:.45em}.torrent-lab-tv-full .lab-stat{font-size:.8em}.torrent-lab-tv-full .lab-head{font-size:1.5em}}\r\n");
+      css.text(css.text()+".torrent-lab-tv-full{background:#121616;color:#fff4df;padding:1em 2em 0;--gold:#ffce85}\n.torrent-lab-tv-full .lab-shell{border:0;border-radius:0;background:#151b1c;position:relative;isolation:isolate;overflow:hidden;padding:.92em 1em .82em;backdrop-filter:none;-webkit-backdrop-filter:none}\n.torrent-lab-tv-full .lab-shell svg{position:absolute;z-index:-1;right:0;top:0;height:100%;width:auto}\n.torrent-lab-tv-full .lab-head{font-family:Georgia,\"Noto Serif\",serif;font-weight:400;font-size:1.9em;color:#fff7e8;text-shadow:0 1px 5px #121414}\n.torrent-lab-tv-full .lab-sub{color:#e1dad0;text-shadow:0 1px 4px #121414;margin:.48em 0 .76em;max-width:79%}\n.torrent-lab-tv-full .lab-button.lab-tool{border-radius:2em;background:#222725!important;color:#fff6e8!important;border:1px solid #494a43!important;font-size:.88em}\n.torrent-lab-tv-full .lab-button.lab-tool.lab-selected{color:var(--gold)!important;background:#453522!important}\n.torrent-lab-tv-full .lab-button.lab-tool.lab-current{background:var(--gold)!important;color:#20190f!important;border-color:#ffe7bd!important}\n.torrent-lab-tv-full .lab-items .lab-button{border:0!important;border-bottom:1px solid #363b39!important;background:#151a1a!important;border-radius:0;padding-left:1em}\n.torrent-lab-tv-full .lab-items .lab-button.lab-current{background:#373128!important;box-shadow:inset .28em 0 var(--gold)!important;color:var(--gold)!important;border-bottom-color:#b9945d!important}\n.torrent-lab-tv-full .lab-row{grid-template-columns:4.7em minmax(0,1fr) 5.7em 4.1em;gap:1em}\n.torrent-lab-tv-full .lab-title{color:#fbf8f2;font-size:1.02em}\n.torrent-lab-tv-full .lab-meta{color:#c9c6bf;font-size:.82em}\n.torrent-lab-tv-full .lab-tag,.torrent-lab-tv-full .lab-tag.is-uhd{border:1px solid #70685a;background:transparent;color:#e1dcd3;border-radius:.32em;font-size:.88em}\n.torrent-lab-tv-full .lab-tag.is-uhd,.torrent-lab-tv-full .lab-current .lab-title,.torrent-lab-tv-full .lab-current .lab-stat,.torrent-lab-tv-full .lab-seeds{color:var(--gold)}\n.torrent-lab-tv-full .lab-stat{font-size:.94em}\n.torrent-lab-tv-full .lab-stat small{font-size:.78em;color:#d4d0c8}\n.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#c59b63}\n@media(max-width:780px){.torrent-lab-tv-full{padding:.5em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.7em minmax(0,1fr) 4.6em 3.4em;gap:.45em}.torrent-lab-tv-full .lab-stat{font-size:.8em}.torrent-lab-tv-full .lab-head{font-size:1.5em}}\n.torrent-lab-tv-full .lab-shell>span:empty{display:none}\n");
       var header=$( '<div class="lab-head"></div>');
       var sub=$('<div class="lab-sub"></div>');
       var tools=$('<div class="lab-tools"></div>');
@@ -1558,7 +1565,7 @@
       viewport.append(content);
       var economy=false;
       try{economy=L.Storage&&/^(true|1)$/.test(String(L.Storage.get('labtv_light',false)));}catch(_){}
-      if(!economy)frame.find('.lab-shell').prepend($("<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" viewBox=\"0 0 850 350\"><defs><linearGradient id=\"sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#655242\"/><stop offset=\".54\" stop-color=\"#c08551\"/><stop offset=\"1\" stop-color=\"#151b1c\"/></linearGradient><linearGradient id=\"mist\"><stop stop-color=\"#151b1c\"/><stop offset=\"1\" stop-color=\"#151b1c\" stop-opacity=\"0\"/></linearGradient></defs><path fill=\"url(#sky)\" d=\"M0 0H850V340H0Z\"/><circle cx=\"605\" cy=\"128\" r=\"73\" fill=\"#ffd289\"/><path fill=\"#896245\" d=\"M0 270L290 90 356 139 399 123 510 175 573 146 640 172 750 71 850 142V350H0Z\"/><path fill=\"#453e36\" d=\"M0 240L344 147 420 187 488 118 537 167 591 190 651 173 704 187 850 98V350H0Z\"/><path fill=\"#242a29\" d=\"M0 270L328 158 505 208 577 187 655 211 764 153 850 191V350H0Z\"/><path fill=\"#151b1c\" d=\"M0 280L280 180 558 265 850 186V350H0Z\"/><path fill=\"url(#mist)\" d=\"M0 0H540V350H0Z\"/></svg>"));
+      if(!economy)frame.find('.lab-shell').prepend($("<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" viewBox=\"0 0 850 350\"><defs><linearGradient id=\"sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#655242\"/><stop offset=\".54\" stop-color=\"#c08551\"/><stop offset=\"1\" stop-color=\"#151b1c\"/></linearGradient><linearGradient id=\"mist\"><stop stop-color=\"#151b1c\"/><stop offset=\"1\" stop-color=\"#151b1c\" stop-opacity=\"0\"/></linearGradient></defs><path fill=\"url(#sky)\" d=\"M0 0H850V340H0Z\"/><circle cx=\"605\" cy=\"128\" r=\"73\" fill=\"#ffd289\"/><path fill=\"#896245\" d=\"M0 270L290 90 356 139 399 123 510 175 573 146 640 172 750 71 850 142V350H0Z\"/><path fill=\"#453e36\" d=\"M0 240L344 147 420 187 488 118 537 167 591 190 651 173 704 187 850 98V350H0Z\"/><path fill=\"#242a29\" d=\"M0 270L328 158 505 208 577 187 655 211 764 153 850 191V350H0Z\"/><path fill=\"#151b1c\" d=\"M0 280L280 180 558 265 850 186V350H0Z\"/><path fill=\"url(#mist)\" d=\"M0 0H540V350H0Z\"/></svg>\n"));
       var moved=false, painted=null, focusing=false, last=-1, lastTool=0, items=[], toolCount=0, disposed=false, started=false, lastTitle='', layoutTimer, pending=[], makeWindow=null, scrollListener, total=0;
       function keepVisible(row){
         if(!row||!row[0]||!viewport[0])return;
@@ -1580,7 +1587,7 @@
       }
       root.addEventListener('resize',planLayout);
       function repaint(i) {
-        if(!total)return;
+        if(!total){position.text('');return;}
         last=Math.max(0,Math.min(i,total-1));
         if(last<toolCount)lastTool=last;
         var active=items[last];
@@ -1608,8 +1615,11 @@
             if(last<toolCount){if(total>toolCount)focus(toolCount);}
             else focus(last+1);
           },
-          left:function(){moved=true;if(last<toolCount)focus(Math.max(0,last-1));},
-          right:function(){moved=true;if(last<toolCount)focus(Math.min(toolCount-1,last+1));},
+          left:function(){moved=true;if(detailRow)displayDetails(null);else if(last<toolCount)focus(Math.max(0,last-1));},
+          right:function(){moved=true;if(last<toolCount)focus(Math.min(toolCount-1,last+1));
+            else if(items[last]&&pending[last-toolCount]&&pending[last-toolCount].release){
+              displayDetails(detailRow===items[last]?null:items[last],pending[last-toolCount].release.title);
+            }},
           back:function(){L.Activity.backward();if(Screen.returnFocus)Screen.returnFocus();}
         });
         ctl.toggle('content');
@@ -1634,7 +1644,7 @@
         var oldKey=items[last]&&items[last].attr('data-lab-key')||rowKey(pending[oldIndex]);
         lastTitle=title;
         header.text(meta.title||title.replace(/^Торрент Lab TV:\s*/,''));
-        standardSubtitle=[typeof meta.count==='number'?'Раздач: '+meta.count:'',meta.rule,meta.page,pending.length||rows.length?'Удерживайте OK для названия':''].filter(Boolean).join('  ·  ');
+        standardSubtitle=[typeof meta.count==='number'?'Раздач: '+meta.count:'',meta.rule,meta.page,pending.length||rows.length?'→ Полное название':''].filter(Boolean).join('  ·  ');
         displayDetails(null);
         content.empty();tools.empty();
         var top=rows.filter(function(r){return r.tool;});
@@ -2077,7 +2087,8 @@
         var previous=saved.release(movie), preferred=previous&&previous.hash;
         var advanced=selection.format!=='all'||!selection.hideCam||selection.sort!=='speed';
         menu.push({key:'more',tool:advanced?'Ещё •':'Ещё',t:advanced?'Ещё · фильтры активны':'Ещё',more:true,f:more});
-        var keep=continueRow();if(keep)menu.push(keep);
+        var keep=continueRow();if(keep&&!res.entries.some(function(item){return item.hash===previous.hash;}))keep=null;
+        if(keep)menu.push(keep);
         ranked.forEach(function(o){
           var tag=hasScreen?"":[o.resolutionLabel||o.resolution,o.range,o.quality,o.codec,o.audio,resolutionNote(o),o.size].filter(Boolean).join(' · ');
           var m=isFresh(o,Date.now())?o.measured:null;
@@ -2140,6 +2151,10 @@
             }),more,true);
           }}
         ];
+        if(previous&&!res.entries.some(function(item){return item.hash===previous.hash;})){
+          var offline=continueRow();
+          if(offline)rows.push({t:offline.t+' · из истории, отсутствует в выдаче',f:offline.f});
+        }
         if(batch)rows.push({t:'Остановить замер скорости',f:function(){batch.abort();list();}});
         else rows.push({t:'Проверить скорость активных раздач',f:function(){runObserve(rank(res.entries,selection,Date.now()));list();}});
         show('Фильтры и источники',rows,list,true);
