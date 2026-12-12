@@ -1,0 +1,19 @@
+.torrent-lab-tv-full{background:#121616;color:#fff4df;padding:1em 2em 0;--gold:#ffce85}
+.torrent-lab-tv-full .lab-shell{border:0;border-radius:0;background:#151b1c;position:relative;isolation:isolate;overflow:hidden;padding:.92em 1em .82em;backdrop-filter:none;-webkit-backdrop-filter:none}
+.torrent-lab-tv-full .lab-shell svg{position:absolute;z-index:-1;right:0;top:0;height:100%;width:auto}
+.torrent-lab-tv-full .lab-head{font-family:Georgia,"Noto Serif",serif;font-weight:400;font-size:1.9em;color:#fff7e8;text-shadow:0 1px 5px #121414}
+.torrent-lab-tv-full .lab-sub{color:#e1dad0;text-shadow:0 1px 4px #121414;margin:.48em 0 .76em;max-width:79%}
+.torrent-lab-tv-full .lab-button.lab-tool{border-radius:2em;background:#222725!important;color:#fff6e8!important;border:1px solid #494a43!important;font-size:.88em}
+.torrent-lab-tv-full .lab-button.lab-tool.lab-selected{color:var(--gold)!important;background:#453522!important}
+.torrent-lab-tv-full .lab-button.lab-tool.lab-current{background:var(--gold)!important;color:#20190f!important;border-color:#ffe7bd!important}
+.torrent-lab-tv-full .lab-items .lab-button{border:0!important;border-bottom:1px solid #363b39!important;background:#151a1a!important;border-radius:0;padding-left:1em}
+.torrent-lab-tv-full .lab-items .lab-button.lab-current{background:#373128!important;box-shadow:inset .28em 0 var(--gold)!important;color:var(--gold)!important;border-bottom-color:#b9945d!important}
+.torrent-lab-tv-full .lab-row{grid-template-columns:4.7em minmax(0,1fr) 5.7em 4.1em;gap:1em}
+.torrent-lab-tv-full .lab-title{color:#fbf8f2;font-size:1.02em}
+.torrent-lab-tv-full .lab-meta{color:#c9c6bf;font-size:.82em}
+.torrent-lab-tv-full .lab-tag,.torrent-lab-tv-full .lab-tag.is-uhd{border:1px solid #70685a;background:transparent;color:#e1dcd3;border-radius:.32em;font-size:.88em}
+.torrent-lab-tv-full .lab-tag.is-uhd,.torrent-lab-tv-full .lab-current .lab-title,.torrent-lab-tv-full .lab-current .lab-stat,.torrent-lab-tv-full .lab-seeds{color:var(--gold)}
+.torrent-lab-tv-full .lab-stat{font-size:.94em}
+.torrent-lab-tv-full .lab-stat small{font-size:.78em;color:#d4d0c8}
+.torrent-lab-tv-full .lab-viewport::-webkit-scrollbar-thumb{background:#c59b63}
+@media(max-width:780px){.torrent-lab-tv-full{padding:.5em}.torrent-lab-tv-full .lab-row{grid-template-columns:3.7em minmax(0,1fr) 4.6em 3.4em;gap:.45em}.torrent-lab-tv-full .lab-stat{font-size:.8em}.torrent-lab-tv-full .lab-head{font-size:1.5em}}
