@@ -53,5 +53,23 @@ for(const title of ['American.Thunder.NASCAR.to.Le.Mans.2025.1080p.WEB','Asian L
 for(const title of ['Le Mans 1971 Remastered 2019 1080p','Le Mans 1971 BluRay','Le Mans 1080p']){
   test('retain '+title,a.normalize([{source:'A',rows:[{...row,Title:title}]}],movie).length===1)
 }
+for(const title of ['JAP, субтитры от AniLibria','JAP + RUS subbed','RUS SubRip','JAP+SUB RUS','JAP + SUB (RUS)','RUS.SUB','JAP [RUS] [SUB]','JPN + RUS ASS','RUS+ENG SUB','JAP + RUS (субтитры)','JAP | Русские субтитры','JPN + RUS Sub','RUS(ext), JAP+Sub','ENG','Dual Audio','MULTI','[SUB: RUS]','[JAP + Sub: RUS]','RUS subtitles','JAP [Субтитры: RU]','Русский перевод субтитров','JPN (Russian Subs)','[ENG] + SUBS.RU']){
+  test('no audio '+title,!a.russianAudio(title));
+}
+for(const title of ['[RUS(int), JAP+Sub]','[RUS(int), JAP] [полухардсаб]','ДБ (StudioBand)','ПМ (AniLibria)','[RUS + JAP]','D | StudioBand','Озвучка: русская','RUS 1080p']){
+  test('dub '+title,a.russianAudio(title));
+}
+test('track over title',!a.russianAudio('RUS',{AudioTracks:[{language:'ja'}],Subtitles:['ru']}));
+test('separate subs',!a.russianAudio('1080p',{AudioTracks:[{type:'subtitle',language:'ru'}]}));
+test('strict rank',a.rank([{audioState:'unknown'},{audioState:'other'}],{language:'all'},Date.now()).length===0);
+const anime=Array.from({length:12},(_,i)=>({id:i+1,path:'Show S2/Show S2 - '+String(i+1).padStart(2,'0')+' (WEBRip 1920x1080 x264 AC-3 Rus + Jap).mkv',length:1e8}));
+const eps=a.releaseEpisodeRows({},anime,{number_of_seasons:1},'Show (ТВ-2) / Show 2nd Season',2);
+test('anime 12 files',eps.rows.length===12&&eps.rows.every((r,i)=>r.season===2&&r.episode===i+1));
+test('anime queue',a.episodeQueue(anime,anime[0],2,1,null,eps.maps[2]).length===12);
+test('TV-2',a.releaseSeasons('Show (ТВ-2)').join()==='2');
+test('avoid wrong season',!a.releaseEpisodeRows({},anime,{},'Show (ТВ-2)',1).rows.length);
+test('bare episode',a.releaseEpisodeRows({},[{id:1,path:'Season 02/01.mkv'}],{},'Show S02',2).rows[0]?.episode===1);
+test('no resolution episode',a.pickEpisodeFile([{id:1,path:'Show S2 - 1080p.mkv'}],2,1)===null);
+
 console.log(n,'passed')
 }})()
