@@ -41,6 +41,17 @@ async function run(kind){
   assert.equal(api.resumePoint(blank,{seconds:99,watched:true},137).percent,100);
   assert.equal(api.playbackProgress(L,item,row.file,card,2,3,true).card,undefined);
   assert.equal(api.playbackProgress(L,item,row.file,card,2,3,false).card,'tv_123');
+  assert.equal(api.continueLabel({seconds:4.7}),'Продолжить · 00:05');
+  let multi=[{id:1,path:'S01E01.mkv'},{id:2,path:'S01E02E03.mkv'}];
+  assert.equal(api.releaseEpisodeRows({},multi,card,'Test S01',1).rows[1].ambiguous,true);
+  assert.equal(api.episodeQueue(multi,multi[0],1,1).length,1);
+  L.Timeline.watchedEpisode=()=>({hash:'other',time:78,percent:78,duration:100,profile:2,updated:1000});
+  let linked=api.playbackProgress(L,item,row.file,card,2,3,false);
+  assert.equal(linked.time,78);assert.equal(linked.hash,hash+':5');
+  assert.equal(api.playbackProgress(L,item,row.file,card,2,3,true).time,0);
+  L.Timeline.watchedEpisode=()=>({hash:'other',time:78,percent:78,duration:100,profile:3,updated:1000});
+  assert.equal(api.playbackProgress(L,item,row.file,card,2,3,false).time,0);
+  delete L.Timeline.watchedEpisode;
   let old=api.labState(saved);
   old.remember(card,item,row,{seconds:30,percent:30});
   let s=api.playbackServices(L);

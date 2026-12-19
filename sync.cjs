@@ -2,7 +2,7 @@
 // Injected into both standalone builds. TorrServer's /viewed has no account,
 // timestamp or duration. A file being opened is never proof of completion.
 function serverHistory(L) {
-  var pending=new Map(), saving=false, persisted=new Set(), savingDb=new Set();
+  var pending=new Map(), saving=false, persisted=new Map(), savingDb=new Set();
   function enabled(name){
     try{
       var store=L.Storage, value=store.get(name);
@@ -43,8 +43,8 @@ function serverHistory(L) {
       }
     }finally{saving=false;}
   }
-  async function saveRelease(card,item){
-    if(!enabled('torrserver_savedb')||persisted.has(item.hash)||savingDb.has(item.hash))return;
+  async function saveRelease(card,item,session){
+    if(!enabled('torrserver_savedb')||persisted.get(item.hash)===session.started&&persisted.has(item.hash)||savingDb.has(item.hash))return;
     savingDb.add(item.hash);
     try{
       // Re-add an already loaded torrent only after actual progress. Never use
@@ -53,10 +53,21 @@ function serverHistory(L) {
       ['id','source','media_type','name','original_name','poster_path','first_air_date','number_of_seasons'].forEach(function(k){
         if(typeof card[k]==='string'||typeof card[k]==='number')movie[k]=card[k];
       });
-      var result=await json('/torrents',{action:'add',link:'magnet:?xt=urn:btih:'+item.hash,
+      var payload={action:'add',link:item.magnet&&infoHash(item.magnet)===item.hash?item.magnet:'magnet:?xt=urn:btih:'+item.hash,
         save_to_db:true,category:'tv',title:'[LAMPA] '+String(item.title||card.name||'').slice(0,200),
-        poster:card.img||'',data:JSON.stringify({lampa:true,movie:movie})},3500);
-      if(result&&result.hash===item.hash)persisted.add(item.hash);
+        poster:card.img||'',data:JSON.stringify({lampa:true,movie:movie})};
+      for(var attempt=0;attempt<2;attempt++){
+        if(attempt)await new Promise(function(done){setTimeout(done,750);});
+        if(session.scope!==historyProfile(L)||!enabled('torrserver_savedb'))break;
+        try{
+          var result=await json('/torrents',payload,6500);
+          if(result&&result.hash===item.hash){
+            persisted.set(item.hash,session.started);
+            if(persisted.size>100)persisted.delete(persisted.keys().next().value);
+            break;
+          }
+        }catch(_){}
+      }
     }catch(_){}finally{savingDb.delete(item.hash);}
   }
   function record(card,item,row,progress,session){
@@ -64,7 +75,7 @@ function serverHistory(L) {
     var file=Number(row&&row.file&&row.file.id), sec=Math.round(progress.time);
     if(!Number.isSafeInteger(file)||file<1||!Number.isSafeInteger(sec)||sec<=0||sec>864000||
       !(progress.duration>0&&progress.time<=progress.duration+.5))return;
-    if(isSeriesCard(card))saveRelease(card,item);
+    if(isSeriesCard(card))saveRelease(card,item,session);
     if(!enabled('torrserver_tracktimecode'))return;
     pending.set(item.hash+':'+file,{scope:session.scope,data:{action:'set',hash:item.hash,file_index:file,timecode:sec}});
     flush();

@@ -590,7 +590,7 @@
       if(key)flat[key]=(flat[key]||0)+1;
       return {file:file,season:episode===null?null:season,episode:episode,numbers:numbers,name:name,key:key};
     });
-    rows.forEach(function(row){row.ambiguous=!!row.key&&flat[row.key]>1;});
+    rows.forEach(function(row){row.ambiguous=row.numbers.length>1||!!row.key&&flat[row.key]>1;});
     rows.sort(function(a,b){
       return (a.season===null?Infinity:a.season)-(b.season===null?Infinity:b.season)||
         (a.episode||0)-(b.episode||0)||a.name.localeCompare(b.name,undefined,{numeric:true});
@@ -647,7 +647,7 @@
     if(last&&Number.isInteger(last.season)&&last.season>=0&&Number.isInteger(last.episode)&&last.episode>0){
       parts.push('S'+n2(last.season)+'E'+n2(last.episode));
     }
-    var s=Math.floor(Number(last&&last.seconds)||0);
+    var s=Math.round(Number(last&&last.seconds)||0);
     if(isFinite(s)&&s>0&&!last.watched){
       var m=Math.floor(s/60), h=Math.floor(m/60);
       parts.push((h?h+':':'')+n2(h?m%60:m)+':'+n2(s%60));
@@ -673,7 +673,7 @@
     for(var n=episode+1;n<=episode+30;n++){
       if(known&&known.indexOf(n)===-1)break;
       var next=selectSeriesFile(files,season,n,nativeMap);
-      if(!next)break;
+      if(!next||readEpisodeMarkers(next.path||next.name).some(function(m){return m.episodes.length>1;}))break;
       if(!used[next.id]){used[next.id]=true;items.push({file:next,episode:n});}
     }
     return items;
@@ -876,7 +876,20 @@
       var nativeCard=isSeriesCard(card)&&!card.original_name?
         Object.assign({},card,{original_name:card.name||card.original_title||card.title||'series'}):card;
       var meta=!ambiguous&&typeof L.Timeline.link==='function'&&season!==null&&episode!==null?L.Timeline.link(nativeCard,season,episode):null;
-      return L.Timeline.view(item.hash+':'+file.id,meta);
+      var exact=L.Timeline.view(item.hash+':'+file.id,meta);
+      // The standard episode card and this file can have different hashes.
+      // Compare only linked episodes. Preserve this file's handler and identity.
+      if(exact&&meta&&typeof L.Timeline.watchedEpisode==='function'&&
+         Number.isInteger(season)&&Number.isInteger(episode)&&episode>0){
+        try{
+          var linked=L.Timeline.watchedEpisode(nativeCard,season,episode,true);
+          if(linked&&linked.hash!==exact.hash&&linked.updated>Number(exact.updated||0)&&
+             (linked.profile==null||exact.profile==null||Number(linked.profile)===Number(exact.profile))&&
+             Number.isFinite(linked.time)&&linked.time>=0&&Number.isFinite(linked.percent)&&linked.percent>=0&&linked.percent<=100)
+            return Object.assign({},exact,{updated:linked.updated,time:linked.time,duration:linked.duration,percent:linked.percent});
+        }catch(_){}
+      }
+      return exact;
     }catch(_){return null;}
   }
 
@@ -1181,7 +1194,7 @@
       var t=entry&&entry.timeline;
       if(!t||typeof t.handler!=='function'||!marker)return;
       var handler=t.handler;
-      if(!s.nativeFilm&&t.time>0&&!t.updated)resumeMarkers.set(t,{session:s,marker:marker});
+      if(!s.nativeFilm&&(t.updated||t.time>0||t.percent>0))resumeMarkers.set(t,{session:s,marker:marker,updated:t.updated||0});
       t.handler=function(p,time,duration){
         var progress=active===s&&s.scope===historyProfile(L)&&s.until>now()?validUpdate(s,marker,{percent:p,time:time,duration:duration}):null;
         if(s.scope!==historyProfile(L))return;
@@ -1200,6 +1213,9 @@
     function begin(item,card,files,asMovie,ambiguous){
       var digest=itemData(item),markers=[],seen=new Set();
       if(!digest)return function(){};
+      // Keep trackers only in memory. A restored session uses the hash.
+      if(item.magnet&&infoHash(item.magnet)===digest.hash)
+        Object.defineProperty(digest,'magnet',{value:item.magnet,enumerable:false});
       var bound=[];
       (files||[]).slice(0,31).forEach(function(entry){
         var mark=makeMarker(entry,ambiguous&&asMovie?null:markerRow(entry.id,entry.season,entry.episode,ambiguous&&!asMovie));
@@ -1246,7 +1262,7 @@
       L.Timeline.view=function(hash,meta){
         var t=originalView.apply(this,arguments), x=meta&&resumeMarkers.get(meta);
         if(!x||!t||x.session!==active||active.scope!==historyProfile(L)||active.until<=now()||
-           x.marker.hash!==hash||active.launched||t.updated||t.time||t.percent)return t;
+           x.marker.hash!==hash||active.launched||(x.updated?x.updated<=Number(t.updated||0):t.updated||t.time||t.percent))return t;
         return Object.assign({},t,{time:x.marker.time,duration:x.marker.duration,percent:x.marker.percent});
       };
     }catch(_){}
@@ -2003,7 +2019,7 @@
     scan(d.body);pump();
   }
 function serverHistory(L) {
-  var pending=new Map(), saving=false, persisted=new Set(), savingDb=new Set();
+  var pending=new Map(), saving=false, persisted=new Map(), savingDb=new Set();
   function enabled(name){
     try{
       var store=L.Storage, value=store.get(name);
@@ -2044,8 +2060,8 @@ function serverHistory(L) {
       }
     }finally{saving=false;}
   }
-  async function saveRelease(card,item){
-    if(!enabled('torrserver_savedb')||persisted.has(item.hash)||savingDb.has(item.hash))return;
+  async function saveRelease(card,item,session){
+    if(!enabled('torrserver_savedb')||persisted.get(item.hash)===session.started&&persisted.has(item.hash)||savingDb.has(item.hash))return;
     savingDb.add(item.hash);
     try{
       // Re-add an already loaded torrent only after actual progress. Never use
@@ -2054,10 +2070,21 @@ function serverHistory(L) {
       ['id','source','media_type','name','original_name','poster_path','first_air_date','number_of_seasons'].forEach(function(k){
         if(typeof card[k]==='string'||typeof card[k]==='number')movie[k]=card[k];
       });
-      var result=await json('/torrents',{action:'add',link:'magnet:?xt=urn:btih:'+item.hash,
+      var payload={action:'add',link:item.magnet&&infoHash(item.magnet)===item.hash?item.magnet:'magnet:?xt=urn:btih:'+item.hash,
         save_to_db:true,category:'tv',title:'[LAMPA] '+String(item.title||card.name||'').slice(0,200),
-        poster:card.img||'',data:JSON.stringify({lampa:true,movie:movie})},3500);
-      if(result&&result.hash===item.hash)persisted.add(item.hash);
+        poster:card.img||'',data:JSON.stringify({lampa:true,movie:movie})};
+      for(var attempt=0;attempt<2;attempt++){
+        if(attempt)await new Promise(function(done){setTimeout(done,750);});
+        if(session.scope!==historyProfile(L)||!enabled('torrserver_savedb'))break;
+        try{
+          var result=await json('/torrents',payload,6500);
+          if(result&&result.hash===item.hash){
+            persisted.set(item.hash,session.started);
+            if(persisted.size>100)persisted.delete(persisted.keys().next().value);
+            break;
+          }
+        }catch(_){}
+      }
     }catch(_){}finally{savingDb.delete(item.hash);}
   }
   function record(card,item,row,progress,session){
@@ -2065,7 +2092,7 @@ function serverHistory(L) {
     var file=Number(row&&row.file&&row.file.id), sec=Math.round(progress.time);
     if(!Number.isSafeInteger(file)||file<1||!Number.isSafeInteger(sec)||sec<=0||sec>864000||
       !(progress.duration>0&&progress.time<=progress.duration+.5))return;
-    if(isSeriesCard(card))saveRelease(card,item);
+    if(isSeriesCard(card))saveRelease(card,item,session);
     if(!enabled('torrserver_tracktimecode'))return;
     pending.set(item.hash+':'+file,{scope:session.scope,data:{action:'set',hash:item.hash,file_index:file,timecode:sec}});
     flush();
@@ -2309,7 +2336,16 @@ function resumePoint(timeline,entry,server){
         if(!item)return null;
         var last=previous.episodes[previous.episodeKey];
         if(typeof selection.season==='number'&&(!last||last.season!==selection.season))return null;
-        return {key:'lab-continue',t:continueLabel(last),f:function(){
+        var label=continueLabel(last);
+        if(serial&&last&&last.file>0){
+          var ambiguous=String(previous.episodeKey).split(':').length>2;
+          var t=resumePoint(playbackProgress(L,item,{id:last.file},movie,last.season,last.episode,ambiguous),last,0);
+          if(t){
+            label=continueLabel(Object.assign({},last,{seconds:t.time,watched:watchedFromTimeline(t)}));
+            if(t.updated>0&&!t.time&&!t.percent)label=label.replace('Продолжить','Выбрать серию');
+          }
+        }
+        return {key:'lab-continue',t:label,f:function(){
           var current=res.entries.find(function(o){return o.hash===item.hash&&o.audioState==='ru';});
           if(!current)return list();
           if(serial)seriesFiles(current,last,true);else playMovie(current);
@@ -2475,7 +2511,7 @@ function resumePoint(timeline,entry,server){
           delete fileFailures[o.hash];o.fileProblem=false;
           var data=releaseEpisodeRows(L,files,movie,o.title,chosenSeason), meta=Object.create(null);
           var serverTimes=Object.create(null), scope=historyProfile(L);
-          var remote=services.server.load(o.hash,ctl.signal);
+          var remote=services.server.load(o.hash,ctl.signal), remoteReady=false;
           if(chosenSeason!==null&&!data.rows.length&&data.availableSeasons.length===0&&o.seasons.length===1&&o.seasons[0]===chosenSeason){
             data=releaseEpisodeRows(L,files,movie,o.title,null);
           }
@@ -2540,8 +2576,16 @@ function resumePoint(timeline,entry,server){
               var entry=decorate(row,o);
               entry.selected=focused==null?index===0:Number(row.file.id)===Number(focused);
               entry.f=function(){
-                if(scope!==historyProfile(L))return backToReleaseList();
-                var t=point(row), sec=serverTimes[row.file.id];
+                if(ctl.signal.aborted||scope!==historyProfile(L))return backToReleaseList();
+                var t=point(row);
+                if(!remoteReady&&t&&!t.time&&!t.percent&&!t.updated){
+                  remote.then(function(){
+                    if(ctl.signal.aborted||scope!==historyProfile(L)||screen&&!screen.isActive())return;
+                    entry.f();
+                  });
+                  return;
+                }
+                var sec=serverTimes[row.file.id];
                 function launch(serverTime){
                   if(scope!==historyProfile(L))return backToReleaseList();
                   openSeriesFile(o,row,files,data.maps[row.season],function(){
@@ -2565,6 +2609,7 @@ function resumePoint(timeline,entry,server){
             show('Серии в раздаче'+(chosenSeason!==null?' · '+seasonName(chosenSeason):''),rows,backToReleaseList,true);
           }
           remote.then(function(times){
+            remoteReady=true;
             if(ctl.signal.aborted||scope!==historyProfile(L))return;
             serverTimes=times;
             if(started&&Object.keys(times).length)metadata(null);

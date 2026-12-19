@@ -179,6 +179,58 @@ for(const kind of ['home','public']){
           Number(time)<0||Number(duration)<0||Number(time)>Number(duration)+.5||
           Number(time)===0&&Number(duration)===0))return;`);
   edit("if(first||changedItem||Math.abs(progress.time-m.lastSavedTime)>=5", "if(first||changedItem||direct||Math.abs(progress.time-m.lastSavedTime)>=5");
+  edit("var s=Math.floor(Number(last&&last.seconds)||0);","var s=Math.round(Number(last&&last.seconds)||0);");
+  edit("return L.Timeline.view(item.hash+':'+file.id,meta);",`var exact=L.Timeline.view(item.hash+':'+file.id,meta);
+      // The standard episode card and this file can have different hashes.
+      // Compare only linked episodes. Preserve this file's handler and identity.
+      if(exact&&meta&&typeof L.Timeline.watchedEpisode==='function'&&
+         Number.isInteger(season)&&Number.isInteger(episode)&&episode>0){
+        try{
+          var linked=L.Timeline.watchedEpisode(nativeCard,season,episode,true);
+          if(linked&&linked.hash!==exact.hash&&linked.updated>Number(exact.updated||0)&&
+             (linked.profile==null||exact.profile==null||Number(linked.profile)===Number(exact.profile))&&
+             Number.isFinite(linked.time)&&linked.time>=0&&Number.isFinite(linked.percent)&&linked.percent>=0&&linked.percent<=100)
+            return Object.assign({},exact,{updated:linked.updated,time:linked.time,duration:linked.duration,percent:linked.percent});
+        }catch(_){}
+      }
+      return exact;`);
+  edit("if(!s.nativeFilm&&t.time>0&&!t.updated)resumeMarkers.set(t,{session:s,marker:marker});",
+       "if(!s.nativeFilm&&(t.updated||t.time>0||t.percent>0))resumeMarkers.set(t,{session:s,marker:marker,updated:t.updated||0});");
+  edit("x.marker.hash!==hash||active.launched||t.updated||t.time||t.percent)return t;",
+       "x.marker.hash!==hash||active.launched||(x.updated?x.updated<=Number(t.updated||0):t.updated||t.time||t.percent))return t;");
+  edit("return {key:'lab-continue',t:continueLabel(last),f:function(){",`var label=continueLabel(last);
+        if(serial&&last&&last.file>0){
+          var ambiguous=String(previous.episodeKey).split(':').length>2;
+          var t=resumePoint(playbackProgress(L,item,{id:last.file},movie,last.season,last.episode,ambiguous),last,0);
+          if(t){
+            label=continueLabel(Object.assign({},last,{seconds:t.time,watched:watchedFromTimeline(t)}));
+            if(t.updated>0&&!t.time&&!t.percent)label=label.replace('Продолжить','Выбрать серию');
+          }
+        }
+        return {key:'lab-continue',t:label,f:function(){`);
+  edit("var remote=services.server.load(o.hash,ctl.signal);","var remote=services.server.load(o.hash,ctl.signal), remoteReady=false;");
+  edit('serverTimes=times;', 'remoteReady=true;serverTimes=times;');
+  edit('var t=point(row), sec=serverTimes[row.file.id];',`var t=point(row);
+                if(!remoteReady&&t&&!t.time&&!t.percent&&!t.updated){
+                  remote.then(function(){
+                    if(ctl.signal.aborted||scope!==historyProfile(L)||screen&&!screen.isActive())return;
+                    entry.f();
+                  });
+                  return;
+                }
+                var sec=serverTimes[row.file.id];`);
+  edit("if(ctl.signal.aborted||scope!==historyProfile(L))return;\n            remoteReady=true;serverTimes=times;",
+    "remoteReady=true;\n            if(ctl.signal.aborted||scope!==historyProfile(L))return;\n            serverTimes=times;");
+  edit("if(scope!==historyProfile(L))return backToReleaseList();\n                var t=point(row);",
+    "if(ctl.signal.aborted||scope!==historyProfile(L))return backToReleaseList();\n                var t=point(row);");
+  edit('row.ambiguous=!!row.key&&flat[row.key]>1;', 'row.ambiguous=row.numbers.length>1||!!row.key&&flat[row.key]>1;');
+  edit('if(!next)break;\n      if(!used[next.id])',`if(!next||readEpisodeMarkers(next.path||next.name).some(function(m){return m.episodes.length>1;}))break;
+      if(!used[next.id])`);
+  edit("if(!digest)return function(){};\n      var bound=[];",`if(!digest)return function(){};
+      // Keep trackers only in memory. A restored session uses the hash.
+      if(item.magnet&&infoHash(item.magnet)===digest.hash)
+        Object.defineProperty(digest,'magnet',{value:item.magnet,enumerable:false});
+      var bound=[];`);
   edit('module.exports={releaseSeasons:', 'module.exports={serverHistory,scopedLabState,resumePoint,continueLabel,playbackServices,releaseSeasons:');
   new (require('node:vm').Script)(s);
   fs.writeFileSync(file(6),s);
