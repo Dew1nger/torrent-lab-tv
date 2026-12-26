@@ -1,0 +1,5 @@
+.selectbox-item.lab-episode-row{background:#172032;color:#f8faff;border:2px solid transparent;box-sizing:border-box;border-radius:.64em;padding:.44em .76em;min-height:4.34em}
+.selectbox-item.lab-episode-row.focus{border-color:#a7e6f4!important;outline:none!important;box-shadow:inset .26em 0 #a7e6f4!important;background:#203b50!important;color:white!important}
+.selectbox-item.lab-episode-row .selectbox-item__title{font-size:.98em;line-height:1.26;max-height:2.52em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.selectbox-item.lab-episode-row .selectbox-item__subtitle{font-size:.84em;color:#ffcc94;line-height:1.28;opacity:1;margin-top:.18em}
+.selectbox-item.lab-episode-row .selectbox-item__subtitle:empty{display:none}
