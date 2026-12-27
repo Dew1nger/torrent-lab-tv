@@ -1314,7 +1314,10 @@
         var result=originalCall.apply(this,arguments);
         if(m&&s.restored&&active===s&&s.scope===historyProfile(L)&&validUpdate(s,m,p)){
           // A newer manual reset or synced position wins over a delayed callback.
-          var current=originalView&&originalView.call(L.Timeline,m.hash);
+          var row=m.row;
+          var current=row&&m.hash===s.item.hash+':'+row.file.id?
+            playbackProgress(L,s.item,row.file,s.card,row.season,row.episode,row.ambiguous):
+            originalView&&originalView.call(L.Timeline,m.hash);
           if(!current||!(current.updated>s.started))
             L.Timeline.update({hash:m.hash,percent:p.percent,time:p.time,duration:p.duration,profile:m.profile});
         }
