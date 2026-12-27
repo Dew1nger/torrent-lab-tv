@@ -2615,7 +2615,7 @@ function resumePoint(timeline,entry,server){
     function register() {
       if(!L.SettingsApi||!L.SettingsApi.addComponent||!L.SettingsApi.addParam)return;
       try {
-        L.SettingsApi.addComponent({component:'torrent_lab_tv',name:'Торрент Lab TV · 3.2.0-rc.9 public'});
+        L.SettingsApi.addComponent({component:'torrent_lab_tv',icon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h2v16H5zm5 0v16l12-8z"/></svg>',name:'Торрент Lab TV · 3.2.0-rc.9 public'});
         [
           ['labtv_light',false,'Экономный режим','Без пейзажа, миниатюр серий и повторной загрузки постеров. Перезапустите Lampa.'],
           ['labtv_hd_default',true,'Начинать с 2160p и 1080p','Если таких раздач нет, показываются все разрешения'],
