@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   var buildKind="public";
-  var screenCSS=".torrent-lab-tv-full{ --night:#091717;--tile:#152727;--ice:#70f5c2;--dim:#b3cbc7;--gold:#ffce91; position:relative;isolation:isolate;color:#f5fcfb;background:var(--night); box-sizing:border-box;width:100%;padding:0 3.3vw; font-size:1.43vw;font-family:inherit;font-variant-numeric:tabular-nums; } .torrent-lab-tv-full *{box-sizing:border-box} .torrent-lab-tv-full [hidden]{display:none!important} .torrent-lab-tv-full .lab-shell{display:flex;align-items:center;gap:1.6em;padding:.95em 0 .85em;min-height:4.7em} .torrent-lab-tv-full .lab-head{min-width:0;font-size:2.22em;font-weight:700;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .torrent-lab-tv-full .lab-empty{display:block;padding:2em 0 1.25em} .torrent-lab-tv-full .lab-empty .lab-head{font-size:1.73em;white-space:normal;overflow-wrap:anywhere} .torrent-lab-tv-full .lab-reason{font-size:1.11em;color:var(--dim);line-height:1.38;max-width:70%;margin-top:.55em} .torrent-lab-tv-full .lab-reason:empty,.torrent-lab-tv-full .lab-facts:empty{display:none} .torrent-lab-tv-full .lab-icon{display:inline-block;width:1.12em;height:1.12em;flex:none;vertical-align:middle} .torrent-lab-tv-full .lab-tools,.torrent-lab-tv-full .lab-foot,.torrent-lab-tv-full .lab-actions{display:flex;align-items:center;gap:.56em} .torrent-lab-tv-full .lab-tools{margin-left:auto;flex:none} .torrent-lab-tv-full .lab-button{display:flex;position:relative;align-items:center;white-space:nowrap;cursor:pointer;line-height:1.2;background:var(--tile);color:#f6faf9;border:2px solid transparent;border-radius:.64em;overflow:hidden;outline:0;box-shadow:none;padding:0;transform:none!important;transition:none!important} .torrent-lab-tv-full .lab-button.lab-tool{border-radius:1.55em;background:#142b2b;border:1px solid #42605d;padding:.53em .88em;font-size:.95em;font-weight:500;gap:.58em} .torrent-lab-tv-full .lab-tool.lab-selected{color:var(--ice);border-color:#6ab39b} .torrent-lab-tv-full .lab-tool .lab-icon:last-child{width:.9em} .torrent-lab-tv-full .lab-tools:empty{display:none} .torrent-lab-tv-full .lab-tools .lab-current{color:#092522!important;background:var(--ice)!important;border-color:white!important} .torrent-lab-tv-full .lab-panes{position:relative} .torrent-lab-tv-full .lab-results{width:59%} .torrent-lab-tv-full.lab-single .lab-results{width:100%} .torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y;scrollbar-width:none;scroll-behavior:auto} .torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{display:none} .torrent-lab-tv-full .lab-items{position:relative} .torrent-lab-tv-full .lab-row,.torrent-lab-tv-full .lab-caption{display:grid;align-items:center;grid-template-columns:5.4em minmax(0,1fr) 5.25em 4.1em;column-gap:.64em;padding:0 1.2em 0 1em} .torrent-lab-tv-full .lab-caption{height:1.82em;padding-bottom:.36em;border:2px solid transparent;color:var(--dim);white-space:nowrap} .torrent-lab-tv-full .lab-caption>span{font-size:.92em;font-weight:520;text-align:right} .torrent-lab-tv-full .lab-caption>span:first-child{grid-column:span 2;text-align:left} .torrent-lab-tv-full .lab-no-releases>span:not(:first-child){display:none} .torrent-lab-tv-full .lab-items .lab-button{position:absolute;contain:layout paint;left:0;right:0;height:3.96em;width:100%;margin:0;text-align:left} .torrent-lab-tv-full .lab-items .lab-current{background:#193e35!important;border-color:var(--ice)!important;box-shadow:inset .26em 0 var(--ice)!important;color:white!important} .torrent-lab-tv-full .lab-left{min-width:0} .torrent-lab-tv-full .lab-title,.torrent-lab-tv-full .lab-meta,.torrent-lab-tv-full .lab-stat,.torrent-lab-tv-full .lab-status,.torrent-lab-tv-full .lab-tag,.torrent-lab-tv-full .lab-preview-source,.torrent-lab-tv-full .lab-preview-name,.torrent-lab-tv-full .lab-data strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .torrent-lab-tv-full .lab-title{color:#f8fffe;font-size:1.12em;font-weight:600;line-height:1.25} .torrent-lab-tv-full .lab-meta{color:var(--dim);font-size:.94em;line-height:1.24;margin-top:.14em} .torrent-lab-tv-full .lab-current .lab-meta{color:#d2ede5} .torrent-lab-tv-full .lab-meta:empty{display:none} .torrent-lab-tv-full .lab-tag{font-size:1.34em;font-weight:650;line-height:1.2;letter-spacing:-.01em} .torrent-lab-tv-full .lab-tag.is-uhd{color:var(--gold)} .torrent-lab-tv-full .lab-tag.is-unknown{color:var(--dim)} .torrent-lab-tv-full .lab-current .lab-tag{color:var(--ice)} .torrent-lab-tv-full .lab-stat{font-weight:550;text-align:right} .torrent-lab-tv-full .lab-seeds{color:#a1e5c8} .torrent-lab-tv-full .lab-seeds.is-empty{color:var(--dim)} .torrent-lab-tv-full .lab-seeds:not(.is-empty)::before{content:\"↑\";margin-right:.16em} .torrent-lab-tv-full .lab-selected-mark{color:var(--gold)} .torrent-lab-tv-full .lab-items .lab-bottom{padding:0 1.14em;gap:.86em;font-weight:600;white-space:normal} .torrent-lab-tv-full .lab-items .lab-continue{color:#ffdcbb;background:#2c2922} .torrent-lab-tv-full .lab-continue .lab-play{background:var(--gold);color:#251925;display:grid;place-items:center;flex:none;width:2.28em;height:2.28em;border-radius:50%} .torrent-lab-tv-full .lab-continue .lab-tag{margin-left:auto;font-size:1.08em} .torrent-lab-tv-full .lab-continue .lab-line{position:absolute;bottom:0;left:.42em;height:.18em;background:var(--gold);max-width:99%} .torrent-lab-tv-full .lab-foot{justify-content:space-between;height:3.32em;line-height:1.3;color:#d4e5e3} .torrent-lab-tv-full .lab-actions{font-size:.96em;gap:1.3em;white-space:nowrap} .torrent-lab-tv-full .lab-actions b,.torrent-lab-tv-full .lab-hint b{color:#f1fffc;font-size:.94em;border:1px solid #65817c;border-radius:.33em;padding:.11em .42em;margin-right:.42em} .torrent-lab-tv-full .lab-status{color:var(--dim);font-size:.93em} .torrent-lab-tv-full .lab-position{font-size:1.04em;color:var(--ice);font-weight:600;white-space:nowrap} .torrent-lab-tv-full .lab-preview{contain:layout paint;position:absolute;inset:1.82em 0 .4em auto;width:38.7%;overflow:hidden;border-radius:.92em;background:var(--tile);display:flex;flex-direction:column} .torrent-lab-tv-full.lab-single .lab-preview,.torrent-lab-tv-full.lab-light .lab-cover{display:none} .torrent-lab-tv-full .lab-cover{flex:0 0 43%;background:var(--tile) center/cover no-repeat;min-height:0;overflow:hidden} .torrent-lab-tv-full .lab-cover img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 43%} .torrent-lab-tv-full .lab-summary{padding:1em 1.3em;flex:1;display:flex;justify-content:center;flex-direction:column} .torrent-lab-tv-full .lab-preview-source{color:var(--ice);font-size:1.02em;line-height:1.32} .torrent-lab-tv-full .lab-preview-name{display:block;font-size:1.85em;letter-spacing:-.02em;line-height:1.2;margin:.12em 0 .44em} .torrent-lab-tv-full .lab-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.76em .78em;border-top:1px solid #43605c;padding-top:.82em;line-height:1.25} .torrent-lab-tv-full .lab-data span{display:block;font-size:.93em;color:var(--dim);margin-bottom:.17em} .torrent-lab-tv-full .lab-data strong{display:block;font-size:1.07em;font-weight:620} .torrent-lab-tv-full.lab-light .lab-data{row-gap:1.5em} .torrent-lab-tv-full.lab-light .lab-data strong{white-space:normal;overflow-wrap:anywhere;max-height:2.5em} .torrent-lab-tv-full.lab-expanded .lab-results{width:44%} .torrent-lab-tv-full.lab-expanded .lab-preview{width:53.7%;background:#14342e;border:2px solid var(--ice)} .torrent-lab-tv-full.lab-expanded .lab-summary{display:none} .torrent-lab-tv-full.lab-expanded .lab-cover{flex-basis:30%} .torrent-lab-tv-full.lab-expanded .lab-cover img{object-position:center 29%} .torrent-lab-tv-full.lab-expanded .lab-row,.torrent-lab-tv-full.lab-expanded .lab-caption{grid-template-columns:5em minmax(0,1fr) 5.3em;padding-right:.8em} .torrent-lab-tv-full.lab-expanded .lab-seeds,.torrent-lab-tv-full.lab-expanded .lab-caption>span:last-child{display:none} .torrent-lab-tv-full.lab-expanded .lab-items .lab-current{border-color:transparent!important;background:#23413b!important} .torrent-lab-tv-full .lab-detail{min-height:0;flex:1;display:flex} .torrent-lab-tv-full .lab-sheet{display:flex;flex-direction:column;padding:1em 1.35em 1.15em;width:100%;min-height:0} .torrent-lab-tv-full .lab-sheet strong{color:var(--ice);font-size:1.24em} .torrent-lab-tv-full .lab-description{margin:.65em 0 auto;font-size:1.07em;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior:contain} .torrent-lab-tv-full .lab-hint{font-size:.92em;color:var(--dim);padding-top:1em} .torrent-lab-tv-full .lab-foot .lab-hint{padding:0} .torrent-lab-tv-full:not(.lab-expanded) .lab-foot .lab-hint,.torrent-lab-tv-full.lab-expanded .lab-actions,.torrent-lab-tv-full.lab-expanded .lab-status{display:none} .torrent-lab-tv-full .lab-facts{display:flex;gap:.47em;margin-top:.8em;font-size:.94em;flex-wrap:wrap} .torrent-lab-tv-full .lab-facts span{background:#244b42;padding:.2em .51em;color:#e4fffa;border-radius:.32em;max-width:100%;overflow-wrap:anywhere} .torrent-lab-tv-full .lab-busy{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(5,15,16,.82)} .torrent-lab-tv-full .lab-loading{background:#152c29;border:1px solid #536e68;max-width:90%;width:30em;padding:1.7em 2em;border-radius:1em;text-align:center} .torrent-lab-tv-full .lab-loading-source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;color:var(--ice);margin-bottom:.55em} .torrent-lab-tv-full .lab-loading strong{font-size:1.42em;line-height:1.32} .torrent-lab-tv-full .lab-track{height:.26em;margin:1.4em auto .6em;background:#344d47;overflow:hidden;border-radius:.5em} .torrent-lab-tv-full .lab-track::before{content:\"\";display:block;width:34%;height:100%;border-radius:inherit;background:var(--ice);animation:lab-tv-wait 1.35s ease-in-out infinite alternate} @keyframes lab-tv-wait{from{transform:translateX(0)}to{transform:translateX(194%)}} @media(prefers-reduced-motion:reduce){.torrent-lab-tv-full .lab-track::before{animation:none;width:100%}} @media(max-aspect-ratio:4/3){ .torrent-lab-tv-full{font-size:2.15vw} .torrent-lab-tv-full .lab-shell{display:block} .torrent-lab-tv-full .lab-tools{flex-wrap:wrap;margin-top:.7em} .torrent-lab-tv-full .lab-status,.torrent-lab-tv-full:not(.lab-expanded) .lab-preview{display:none} .torrent-lab-tv-full .lab-results,.torrent-lab-tv-full.lab-expanded .lab-results{width:100%} .torrent-lab-tv-full.lab-expanded .lab-preview{width:100%;z-index:4} } @media(min-aspect-ratio:2/1){.torrent-lab-tv-full .lab-cover{flex-basis:26%}}";
+  var screenCSS=".torrent-lab-tv-full{ --night:#091717;--tile:#152727;--ice:#70f5c2;--dim:#b3cbc7;--gold:#ffce91; position:relative;isolation:isolate;color:#f5fcfb;background:var(--night); box-sizing:border-box;width:100%;padding:0 3.3vw; font-size:1.43vw;font-family:inherit;font-variant-numeric:tabular-nums; } .torrent-lab-tv-full *{box-sizing:border-box} .torrent-lab-tv-full [hidden]{display:none!important} .torrent-lab-tv-full .lab-shell{display:flex;align-items:center;gap:1.6em;padding:.95em 0 .85em;min-height:4.7em} .torrent-lab-tv-full .lab-head{min-width:0;font-size:2.22em;font-weight:700;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .torrent-lab-tv-full .lab-empty{display:block;padding:2em 0 1.25em} .torrent-lab-tv-full .lab-empty .lab-head{font-size:1.73em;white-space:normal;overflow-wrap:anywhere} .torrent-lab-tv-full .lab-reason{font-size:1.11em;color:var(--dim);line-height:1.38;max-width:70%;margin-top:.55em} .torrent-lab-tv-full .lab-reason:empty,.torrent-lab-tv-full .lab-facts:empty{display:none} .torrent-lab-tv-full .lab-icon{display:inline-block;width:1.12em;height:1.12em;flex:none;vertical-align:middle} .torrent-lab-tv-full .lab-tools,.torrent-lab-tv-full .lab-foot,.torrent-lab-tv-full .lab-actions{display:flex;align-items:center;gap:.56em} .torrent-lab-tv-full .lab-tools{margin-left:auto;flex:none;max-width:79%} .torrent-lab-tv-full .lab-tool span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .torrent-lab-tv-full .lab-button{display:flex;position:relative;align-items:center;white-space:nowrap;cursor:pointer;line-height:1.2;background:var(--tile);color:#f6faf9;border:2px solid transparent;border-radius:.64em;overflow:hidden;outline:0;box-shadow:none;padding:0;transform:none!important;transition:none!important} .torrent-lab-tv-full .lab-button.lab-tool{border-radius:1.55em;background:#142b2b;border:1px solid #42605d;padding:.58em .76em;font-size:.95em;font-weight:500;gap:.43em} .torrent-lab-tv-full .lab-tool.lab-selected{color:var(--ice);border-color:#6ab39b} .torrent-lab-tv-full .lab-tool .lab-icon:last-child{width:.9em} .torrent-lab-tv-full .lab-tools:empty{display:none} .torrent-lab-tv-full .lab-tools .lab-current{color:#092522!important;background:var(--ice)!important;border-color:white!important} .torrent-lab-tv-full .lab-panes{position:relative} .torrent-lab-tv-full .lab-results{width:59%} .torrent-lab-tv-full.lab-single .lab-results{width:100%} .torrent-lab-tv-full .lab-viewport{width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y;scrollbar-width:none;scroll-behavior:auto} .torrent-lab-tv-full .lab-viewport::-webkit-scrollbar{display:none} .torrent-lab-tv-full .lab-items{position:relative} .torrent-lab-tv-full .lab-row,.torrent-lab-tv-full .lab-caption{display:grid;align-items:center;grid-template-columns:5.4em minmax(0,1fr) 5.25em 4.1em;column-gap:.64em;padding:0 1.2em 0 1em} .torrent-lab-tv-full .lab-caption{height:1.82em;padding-bottom:.36em;border:2px solid transparent;color:var(--dim);white-space:nowrap} .torrent-lab-tv-full .lab-caption>span{font-size:.92em;font-weight:520;text-align:right} .torrent-lab-tv-full .lab-caption>span:first-child{grid-column:span 2;text-align:left} .torrent-lab-tv-full .lab-no-releases>span:not(:first-child){display:none} .torrent-lab-tv-full .lab-items .lab-button{position:absolute;contain:layout paint;left:0;right:0;height:3.96em;width:100%;margin:0;text-align:left} .torrent-lab-tv-full .lab-items .lab-current{background:#193e35!important;border-color:var(--ice)!important;box-shadow:inset .26em 0 var(--ice)!important;color:white!important} .torrent-lab-tv-full .lab-left{min-width:0} .torrent-lab-tv-full .lab-title,.torrent-lab-tv-full .lab-meta,.torrent-lab-tv-full .lab-stat,.torrent-lab-tv-full .lab-status,.torrent-lab-tv-full .lab-tag,.torrent-lab-tv-full .lab-preview-source,.torrent-lab-tv-full .lab-preview-name,.torrent-lab-tv-full .lab-data strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .torrent-lab-tv-full .lab-title{color:#f8fffe;font-size:1.12em;font-weight:600;line-height:1.25} .torrent-lab-tv-full .lab-meta{color:var(--dim);font-size:.94em;line-height:1.24;margin-top:.14em} .torrent-lab-tv-full .lab-current .lab-meta{color:#d2ede5} .torrent-lab-tv-full .lab-meta:empty{display:none} .torrent-lab-tv-full .lab-tag{font-size:1.34em;font-weight:650;line-height:1.2;letter-spacing:-.01em} .torrent-lab-tv-full .lab-tag.is-uhd{color:var(--gold)} .torrent-lab-tv-full .lab-tag.is-unknown{color:var(--dim)} .torrent-lab-tv-full .lab-current .lab-tag{color:var(--ice)} .torrent-lab-tv-full .lab-stat{font-weight:550;text-align:right} .torrent-lab-tv-full .lab-seeds{color:#a1e5c8} .torrent-lab-tv-full .lab-seeds.is-empty{color:var(--dim)} .torrent-lab-tv-full .lab-seeds:not(.is-empty)::before{content:\"↑\";margin-right:.16em} .torrent-lab-tv-full .lab-selected-mark{color:var(--gold)} .torrent-lab-tv-full .lab-items .lab-bottom{padding:0 1.14em;gap:.86em;font-weight:600;white-space:normal} .torrent-lab-tv-full .lab-items .lab-continue{color:#ffdcbb;background:#2c2922} .torrent-lab-tv-full .lab-continue .lab-play{background:var(--gold);color:#251925;display:grid;place-items:center;flex:none;width:2.28em;height:2.28em;border-radius:50%} .torrent-lab-tv-full .lab-continue .lab-tag{margin-left:auto;font-size:1.08em} .torrent-lab-tv-full .lab-continue .lab-line{position:absolute;bottom:0;left:.42em;height:.18em;background:var(--gold);max-width:99%} .torrent-lab-tv-full .lab-foot{justify-content:space-between;height:3.32em;line-height:1.3;color:#d4e5e3} .torrent-lab-tv-full .lab-actions{font-size:.96em;gap:1.3em;white-space:nowrap} .torrent-lab-tv-full .lab-actions b,.torrent-lab-tv-full .lab-hint b{color:#f1fffc;font-size:.94em;border:1px solid #65817c;border-radius:.33em;padding:.11em .42em;margin-right:.42em} .torrent-lab-tv-full .lab-status{color:var(--dim);font-size:.93em} .torrent-lab-tv-full .lab-position{font-size:1.04em;color:var(--ice);font-weight:600;white-space:nowrap} .torrent-lab-tv-full .lab-preview{contain:layout paint;position:absolute;inset:1.82em 0 .4em auto;width:38.7%;overflow:hidden;border-radius:.92em;background:var(--tile);display:flex;flex-direction:column} .torrent-lab-tv-full.lab-single .lab-preview,.torrent-lab-tv-full.lab-light .lab-cover{display:none} .torrent-lab-tv-full .lab-cover{flex:0 0 43%;background:var(--tile) center/cover no-repeat;min-height:0;overflow:hidden} .torrent-lab-tv-full .lab-cover img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 43%} .torrent-lab-tv-full .lab-summary{padding:1em 1.3em;flex:1;display:flex;justify-content:center;flex-direction:column} .torrent-lab-tv-full .lab-preview-source{color:var(--ice);font-size:1.02em;line-height:1.32} .torrent-lab-tv-full .lab-preview-name{display:block;font-size:1.85em;letter-spacing:-.02em;line-height:1.2;margin:.12em 0 .44em} .torrent-lab-tv-full .lab-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.76em .78em;border-top:1px solid #43605c;padding-top:.82em;line-height:1.25} .torrent-lab-tv-full .lab-data span{display:block;font-size:.93em;color:var(--dim);margin-bottom:.17em} .torrent-lab-tv-full .lab-data strong{display:block;font-size:1.07em;font-weight:620} .torrent-lab-tv-full.lab-light .lab-data{row-gap:1.5em} .torrent-lab-tv-full.lab-light .lab-data strong{white-space:normal;overflow-wrap:anywhere;max-height:2.5em} .torrent-lab-tv-full.lab-expanded .lab-results{width:44%} .torrent-lab-tv-full.lab-expanded .lab-preview{width:53.7%;background:#14342e;border:2px solid var(--ice)} .torrent-lab-tv-full.lab-expanded .lab-summary{display:none} .torrent-lab-tv-full.lab-expanded .lab-cover{flex-basis:30%} .torrent-lab-tv-full.lab-expanded .lab-cover img{object-position:center 29%} .torrent-lab-tv-full.lab-expanded .lab-row,.torrent-lab-tv-full.lab-expanded .lab-caption{grid-template-columns:5em minmax(0,1fr) 5.3em;padding-right:.8em} .torrent-lab-tv-full.lab-expanded .lab-seeds,.torrent-lab-tv-full.lab-expanded .lab-caption>span:last-child{display:none} .torrent-lab-tv-full.lab-expanded .lab-items .lab-current{border-color:transparent!important;background:#23413b!important} .torrent-lab-tv-full .lab-detail{min-height:0;flex:1;display:flex} .torrent-lab-tv-full .lab-sheet{display:flex;flex-direction:column;padding:1em 1.35em 1.15em;width:100%;min-height:0} .torrent-lab-tv-full .lab-sheet strong{color:var(--ice);font-size:1.24em} .torrent-lab-tv-full .lab-description{margin:.65em 0 auto;font-size:1.07em;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior:contain} .torrent-lab-tv-full .lab-hint{font-size:.92em;color:var(--dim);padding-top:1em} .torrent-lab-tv-full .lab-foot .lab-hint{padding:0} .torrent-lab-tv-full:not(.lab-expanded) .lab-foot .lab-hint,.torrent-lab-tv-full.lab-expanded .lab-actions,.torrent-lab-tv-full.lab-expanded .lab-status{display:none} .torrent-lab-tv-full .lab-facts{display:flex;gap:.47em;margin-top:.8em;font-size:.94em;flex-wrap:wrap} .torrent-lab-tv-full .lab-facts span{background:#244b42;padding:.2em .51em;color:#e4fffa;border-radius:.32em;max-width:100%;overflow-wrap:anywhere} .torrent-lab-tv-full .lab-busy{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(5,15,16,.82)} .torrent-lab-tv-full .lab-loading{background:#152c29;border:1px solid #536e68;max-width:90%;width:30em;padding:1.7em 2em;border-radius:1em;text-align:center} .torrent-lab-tv-full .lab-loading-source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;color:var(--ice);margin-bottom:.55em} .torrent-lab-tv-full .lab-loading strong{font-size:1.42em;line-height:1.32} .torrent-lab-tv-full .lab-track{height:.26em;margin:1.4em auto .6em;background:#344d47;overflow:hidden;border-radius:.5em} .torrent-lab-tv-full .lab-track::before{content:\"\";display:block;width:34%;height:100%;border-radius:inherit;background:var(--ice);animation:lab-tv-wait 1.35s ease-in-out infinite alternate} @keyframes lab-tv-wait{from{transform:translateX(0)}to{transform:translateX(194%)}} @media(prefers-reduced-motion:reduce){.torrent-lab-tv-full .lab-track::before{animation:none;width:100%}} @media(max-aspect-ratio:4/3){ .torrent-lab-tv-full{font-size:2.15vw} .torrent-lab-tv-full .lab-shell{display:block} .torrent-lab-tv-full .lab-tools{flex-wrap:wrap;margin-top:.7em} .torrent-lab-tv-full .lab-status,.torrent-lab-tv-full:not(.lab-expanded) .lab-preview{display:none} .torrent-lab-tv-full .lab-results,.torrent-lab-tv-full.lab-expanded .lab-results{width:100%} .torrent-lab-tv-full.lab-expanded .lab-preview{width:100%;z-index:4} } @media(min-aspect-ratio:2/1){.torrent-lab-tv-full .lab-cover{flex-basis:26%}}";
   var episodeCSS=".selectbox-item.lab-episode-row,.selectbox-item.lab-option{ background:#172032;color:#f8faff;border:2px solid transparent;box-sizing:border-box; border-radius:.64em;padding:.52em 1.08em;min-height:4.15em;margin:.28em 1.65vw; display:flex;align-items:center;line-height:1.28 } .selectbox-item.lab-episode-row{min-height:4.76em} .selectbox-item.lab-option{display:block;padding:1.14em 1.25em} .selectbox-item.lab-episode-row.focus,.selectbox-item.lab-option.focus{ border-color:#a7e6f4!important;outline:none!important;box-shadow:inset .26em 0 #a7e6f4!important; background:#203b50!important;color:white!important } .selectbox-item.lab-episode-row.selectbox-item--icon>div:last-child{ flex:1;min-width:0;display:flex;align-items:center } .selectbox-item.lab-episode-row .selectbox-item__title{ flex:1;min-width:0;font-size:1.24em;line-height:1.26;max-height:2.52em;overflow:hidden; display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere } .selectbox-item.lab-episode-row .selectbox-item__subtitle{ font-size:1.07em;font-weight:550;color:#ffcf99;line-height:1.35;opacity:1; margin:0 0 0 1.5em;white-space:nowrap;flex-shrink:0 } .selectbox-item.lab-episode-row.lab-seen .selectbox-item__subtitle{color:#abe4cd} .selectbox-item.lab-episode-row.lab-server .selectbox-item__subtitle{color:#afdff8} .selectbox-item.lab-episode-row .selectbox-item__subtitle:empty{display:none} .selectbox-item.lab-option .selectbox-item__title{font-size:1.21em;line-height:1.32} .selectbox-item.lab-option .selectbox-item__subtitle{color:#becde5;font-size:1.05em;opacity:1} .selectbox-item.lab-option.selected:not(.nomark){padding-right:4em} .selectbox-item.lab-recovery .selectbox-item__title{font-weight:600} .selectbox__content:has(.lab-episode-row),.selectbox__content:has(.lab-option){background:#0b101d} .selectbox__content:has(.lab-episode-row) .selectbox__title,.selectbox__content:has(.lab-option) .selectbox__title{font-size:1.8em;font-weight:600;color:#f7f9ff} .selectbox__content:has(.lab-recovery) .selectbox__title{color:#ffcf99} @media(max-aspect-ratio:4/3){ .selectbox-item.lab-episode-row.selectbox-item--icon>div:last-child{display:block} .selectbox-item.lab-episode-row .selectbox-item__subtitle{margin:0;white-space:normal} .selectbox-item.lab-episode-row:not(.selectbox-item--icon){display:block} } /* Keep the focused item on screen even during a held D-pad press. */ .selectbox .scroll__body:has(> .lab-episode-row), .selectbox .scroll__body:has(> .lab-option){transition:none!important} /* The Select window is shared. Only the live, keyboard-enabled episode picker owns this skin. */ .selectbox .selectbox__content.lab-episode-grid{ --apricot:#ffad70; width:100vw;height:100vh!important;background:#1a1716;color:#fff8ee; display:flex;flex-direction:column;box-sizing:border-box;font:1.55vw/1.26 'Segoe UI',sans-serif; font-variant-numeric:tabular-nums } .lab-episode-grid *{box-sizing:border-box} .lab-episode-grid .selectbox__head{display:none} .lab-episode-grid .selectbox__body{ display:block;flex:none;height:35.85vw!important;min-height:0;max-height:none!important; overflow:visible;margin:0 4.85vw } .lab-episode-grid .scroll{ overflow:hidden;margin:-.67vw;padding:0; width:calc(100% + 1.34vw)!important;height:calc(100% + 1.34vw)!important; mask-image:none!important;-webkit-mask-image:none!important } .lab-episode-grid .scroll .scroll__content{padding:.67vw;height:100%;width:100%} .lab-episode-grid .scroll .scroll__body{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.45vw; transition:none!important;align-content:start;padding-bottom:.16vw } .lab-ep-head,.lab-ep-foot{flex:none;margin:0 4.85vw} .lab-ep-head{height:13.3vw} .lab-ep-brand,.lab-ep-info,.lab-ep-foot{display:flex;align-items:center} .lab-ep-brand{height:6.25vw;font-size:1.56vw;font-weight:650;letter-spacing:-.03em} .lab-ep-brand .lab-icon{color:var(--apricot);width:2.35vw;height:2.35vw;margin-right:.65vw;border-left:.16vw solid currentColor} .lab-ep-brand b{margin-left:.22em;color:var(--apricot)} .lab-ep-brand span{color:#d6cec7;margin-left:1.6vw;border-left:.1vw solid #5a5048;padding-left:1.6vw;font-weight:400;letter-spacing:0} .lab-ep-brand time,.lab-ep-foot strong{margin-left:auto;font-size:1.72vw;letter-spacing:.02em;font-weight:550} .lab-ep-info{align-items:baseline;gap:2vw;justify-content:space-between} .lab-ep-info strong,.lab-ep-info span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .lab-ep-info strong{font:normal 3.84vw/1.14 Georgia,serif;letter-spacing:-.035em;color:#fff7ec} .lab-ep-info span{flex:none;max-width:45%;font-size:1.62vw;color:#d4c9bd;font-weight:550} .lab-ep-foot{flex:1;gap:.72vw;font-size:1.42vw;font-weight:500;color:#d4c9bd} .lab-ep-foot b{border:.11vw solid #655649;border-radius:.39vw;color:white;padding:.1vw .48vw;font-size:1.14vw} .lab-ep-foot span{margin-right:2vw} .lab-ep-foot strong{color:#fff8ee;white-space:pre} .lab-episode-grid .selectbox-item.lab-episode-row,.lab-episode-grid .selectbox-item.lab-page{ margin:0;padding:0;min-height:0;min-width:0;position:relative;display:block; border:.1vw solid #ffffff0f;border-radius:1.46vw;background:#37322f; color:#fff9f0;box-shadow:none;will-change:auto;overflow:hidden } .lab-episode-grid .selectbox-item.lab-episode-row{ height:17.2vw;display:flex;align-items:flex-end;padding:0 1.15vw } .lab-episode-grid .selectbox-item.lab-episode-row.focus,.lab-episode-grid .selectbox-item.lab-page.focus{ border-color:#191614!important;box-shadow:0 0 0 .15vw #191614,0 0 0 .48vw var(--apricot)!important; outline:none!important;background:var(--apricot)!important;color:#291707!important } .lab-episode-grid .lab-episode-row:before{ content:attr(data-lab-number);position:absolute;top:.86vw;left:.88vw;z-index:2; padding:.2vw .72vw;border-radius:.63vw;color:white;background:#191612e6;max-width:25vw; font-size:1.48vw;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis } .lab-episode-grid .lab-episode-row:after{ content:\"\";position:absolute;inset:0 0 4.55vw;z-index:0; background: linear-gradient(155deg,transparent 71%,#302825 71%), linear-gradient(26deg,#42362d 45%,transparent 45%), radial-gradient(circle at 68% 32%,#c09066 0 8%,transparent 8.5%), linear-gradient(160deg,#685149,#37302e); border-bottom:1px solid #ffffff14 } .lab-episode-grid .lab-episode-row:nth-child(even):after{transform:scaleX(-1)} .lab-episode-grid .lab-episode-row .selectbox-item__icon{ display:block;position:absolute;inset:0 0 4.55vw;z-index:1;margin:0;padding:0 } .lab-episode-grid .lab-episode-row .selectbox-item__icon img{ display:block;width:100%!important;height:100%!important;border-radius:0!important; object-fit:cover;object-position:center } .lab-episode-grid .lab-episode-row.selectbox-item--icon>div:last-child{width:100%;min-width:0} .lab-episode-grid .lab-episode-row .selectbox-item__title, .lab-episode-grid .lab-episode-row .selectbox-item__subtitle{ display:flex;align-items:center;height:4.55vw;max-height:none; margin:0;white-space:nowrap;color:inherit } .lab-episode-grid .lab-episode-row .selectbox-item__title{ display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis; font-size:1.6vw;font-weight:620;line-height:4.55vw } .lab-episode-grid .lab-episode-row .selectbox-item__subtitle{ margin-left:.5vw;color:#dbd1c6;font-size:1.25vw;font-weight:550;gap:.3em;flex:none } .lab-episode-grid .lab-episode-row.lab-seen .selectbox-item__subtitle{color:#8cdcc6} .lab-episode-grid .lab-episode-row.lab-server .selectbox-item__subtitle{color:#b6dcf6} .lab-episode-grid .lab-episode-row.focus .selectbox-item__subtitle{color:#291706} .lab-episode-grid .lab-seen .selectbox-item__subtitle:before{content:'✓'} .lab-episode-grid .lab-resume .selectbox-item__subtitle:before{content:'▶';font-size:.86em} .lab-episode-grid .lab-server .selectbox-item__subtitle:before{content:'◷'} .lab-episode-grid .selectbox-item.lab-page{grid-column:1/-1;background:#39322d;padding:.92vw;text-align:center} .lab-episode-grid .lab-page .selectbox-item__title{font-size:1.55vw}";
   var landscape="<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 960 210\" preserveAspectRatio=\"xMaxYMid slice\"><defs><linearGradient id=\"tl7sky\" x2=\"0.08\" y2=\"1\"><stop stop-color=\"#1a254d\"/><stop offset=\".27\" stop-color=\"#424478\"/><stop offset=\".55\" stop-color=\"#c4788e\"/><stop offset=\".76\" stop-color=\"#ffad75\"/><stop offset=\"1\" stop-color=\"#b86987\"/></linearGradient><radialGradient id=\"tl7haze\"><stop stop-color=\"#ffb571\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#ff7655\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"tl7lake\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ad7087\"/><stop offset=\"1\" stop-color=\"#20284c\"/></linearGradient><linearGradient id=\"tl7fade\"><stop stop-color=\"#101829\"/><stop offset=\".17\" stop-color=\"#101829\" stop-opacity=\".96\"/><stop offset=\".48\" stop-color=\"#101829\" stop-opacity=\".36\"/><stop offset=\".73\" stop-color=\"#101829\" stop-opacity=\"0\"/></linearGradient><path id=\"tl7fir\" d=\"M0 0l-3 15 2-1-5 12 3-2-5 11 4-2-7 11 8-2-1 6h7l-1-6 10 2-8-12 5 3-6-12 4 2-6-12 3 2Z\"/><g id=\"tl7pines\"><use href=\"#tl7fir\" transform=\"translate(5 12) scale(.5)\"/><use href=\"#tl7fir\" transform=\"translate(13 7) scale(.66)\"/><use href=\"#tl7fir\" transform=\"translate(24 9) scale(.6)\"/><use href=\"#tl7fir\" transform=\"translate(33 17) scale(.4)\"/><use href=\"#tl7fir\" transform=\"translate(42 -2) scale(.86)\"/><use href=\"#tl7fir\" transform=\"translate(56 4) scale(.7)\"/></g></defs><path fill=\"url(#tl7sky)\" d=\"M0 0h960v210H0z\"/><ellipse cx=\"693\" cy=\"111\" rx=\"228\" ry=\"134\" fill=\"url(#tl7haze)\"/><path stroke=\"#ffe0bd\" stroke-width=\"2.1\" stroke-linecap=\"round\" opacity=\".8\" d=\"M433 29h.1m59 41h.1m84-51h.1m77 17h.1m116-22h.1m71 26h.1m49-29h.1M606 54h.1M524 37h.1\"/><circle cx=\"693\" cy=\"110\" r=\"44\" fill=\"#ffe2aa\"/><path fill=\"#ffc48e\" opacity=\".62\" d=\"M499 90l67-2 68 2-84 2zM710 97l60-2 60 2-98 2zM534 111l61-3 81 3-127 1zM736 70l92-4 36 4z\"/><path fill=\"#a66486\" d=\"M337 149l112-54 57 23 48-15 33 11 26-4 46 21 24-9 12 5 72-33 10 4 59-30 124 44v56H337z\"/><path fill=\"#764f7a\" d=\"M315 136l104-39 17 2 38-20 36 23 10-1 43 23 27-9 31 12 26 3 46 19 43-25 34-8 71-32 119 35v46H315z\"/><path fill=\"#4a406c\" d=\"M282 116l108-52 57 29 22-4 63 39 36-4 39 15 48 10 23 9h-396zM676 158l58-19 31-20 13-1 57-43 29 13 48-27 48 16v81z\"/><path fill=\"#be7891\" d=\"M835 75l-11 20-9-1-29 20 24-22zM474 79l-6 12 19 3 16 4z\"/><path fill=\"url(#tl7lake)\" d=\"M350 155h610v55H350z\"/><path stroke=\"#faae87\" stroke-width=\"2\" opacity=\".78\" d=\"M634 156h96m-66 4h53m-65 4h72m-57 5h37m-12 4h22m-80 3h54m-13 6h29m-65 9h39m22-27h64m-81 17h42m-43 16h18\"/><path stroke=\"#d68993\" opacity=\".8\" d=\"M522 166h124m-103 10h54m117 2h89m-93 9h47m-147 5h51m-81 7h115m11 5h76\"/><path fill=\"#2c3058\" d=\"M301 94l84 11 84 22 17-3 55 17 43 11 49 9-27 3-305 1zM960 60l-49 14-50 37-54 7-35 22-56 17 44 2 91-6 109 1z\"/><path fill=\"#191f3f\" d=\"M960 88l-70 22-44 24-35 12-24 14-49 7 31 4 191-5zM236 112l218 9 44 13 31 21 90 14-104 9-279-1z\"/><g fill=\"#131b36\"><use href=\"#tl7pines\" transform=\"translate(793 126) scale(.86)\"/><use href=\"#tl7pines\" transform=\"translate(834 95) scale(1.35)\"/><use href=\"#tl7pines\" transform=\"translate(927 61) scale(1.6)\"/><use href=\"#tl7pines\" transform=\"translate(471 110) scale(1.28)\"/><use href=\"#tl7pines\" transform=\"translate(532 131) scale(.85)\"/></g><path fill=\"#101829\" d=\"M0 101l338 11 94 30 39 17 46 6 55 20 57 10 29 15H0zM960 104l-71 32-48 24-61 24-55 13-19 13h254z\"/><g fill=\"#101829\"><use href=\"#tl7pines\" transform=\"translate(820 124) scale(1.45)\"/><use href=\"#tl7pines\" transform=\"translate(896 66) scale(2.4)\"/><use href=\"#tl7fir\" transform=\"translate(878 57) scale(2.5)\"/><use href=\"#tl7fir\" transform=\"translate(948 15) scale(3.35)\"/><use href=\"#tl7pines\" transform=\"translate(350 73) scale(2.55)\"/><use href=\"#tl7pines\" transform=\"translate(450 111) scale(1.68)\"/></g><path stroke=\"#282544\" fill=\"none\" stroke-width=\"2.4\" stroke-linecap=\"round\" d=\"M598 66q8 0 12 5 3-7 11-9m-45 19q5 0 8 3 2-4 7-6m38-28q4 0 6 3 2-4 7-5\"/><path fill=\"url(#tl7fade)\" d=\"M0 0h960v210H0z\"/></svg>";
   // config
@@ -78,7 +78,7 @@
     return Array.from(found);
   }
   var audioPatterns=(function(){
-    var studio=/(?:lost[ ._-]*film|hdrezka|new[ ._-]*studio|кубик[ ._-]+в[ ._-]+кубе|амедиатека|кравец|гоблин|твшоу|tvshows|red[ ._-]*head[ ._-]*sound|studio[ ._-]*band|ani[ ._-]*libria)/iu;
+    var studio=/(?:lost[ ._-]*film|hd[ ._-]*rezka|new[ ._-]*studio|кубик[ ._-]+в[ ._-]+кубе|амедиатека|кравец|гоблин|твшоу|tvshows|red[ ._-]*head[ ._-]*sound|studio[ ._-]*band|ani[ ._-]*libria)/iu;
     var left='(^|[^\\p{L}\\p{N}])', right='(?=$|[^\\p{L}\\p{N}])';
     var sub='(?:subs?|subbed|subrip|softsubs?|hardsubs?|subtitles?|субтитр(?:ы|ами|ов|ах)?|суб|саб(?:ы|ами|ов)?|полухардсаб|хардсаб|srt|ass|ssa)';
     var ext='(?:ext(?:ernal)?|внешн(?:ий|яя|ее|ие|юю|его|ей)|отдельн(?:ый|ая|ое|ые|ую|ой))';
@@ -112,7 +112,7 @@
     return {text:label,external:Array.from(external),languages:languages};
   }
   function structuredAudio(value){
-    var embedded=new Set(), external=new Set(), internal=new Set(), hasTracks=false;
+    var embedded=new Set(), external=new Set(), internal=new Set(), studios=new Set(), hasTracks=false;
     function add(track,depth){
       if(track==null||depth>3)return;
       if(Array.isArray(track)){track.slice(0,30).forEach(function(v){add(v,depth+1);});return;}
@@ -135,6 +135,9 @@
         if(!found.length&&!parts.external.length){parts=title;found=parts.languages(parts.text);}
       }
       var markedInside=inside||/\b(?:int|internal|embedded)\b/i.test(parts.text);
+      if(!outside&&!parts.external.length&&(found.indexOf('ru')>=0||!found.length)){
+        voiceStudios(fallback||parts.text).forEach(function(v){studios.add(v);});
+      }
       parts.external.forEach(function(code){external.add(code);});
       found.forEach(function(code){
         if(outside||parts.external.indexOf(code)>=0&&!markedInside)external.add(code);
@@ -142,7 +145,7 @@
       });
     }
     add(value,0);
-    return {hasTracks:hasTracks,embedded:Array.from(embedded),external:Array.from(external),internal:Array.from(internal)};
+    return {hasTracks:hasTracks,studios:Array.from(studios),embedded:Array.from(embedded),external:Array.from(external),internal:Array.from(internal)};
   }
   function audioMetadata(title, metadata){
     var item=metadata||{};
@@ -157,6 +160,12 @@
     if((audioPatterns[0].test(label)||russianMarker)&&contextual.indexOf('ru')<0)contextual.push('ru');
     var named=trackLabel?labeled:contextual;
     var external=Array.from(new Set(explicit.external.concat(parts.external)));
+    var studios=explicit.studios.length?explicit.studios:voiceStudios(title);
+    // A credit may identify Russian dubbing when the title has no language code.
+    // Never override structured tracks, an explicit foreign language or a sidecar.
+    if(!explicit.hasTracks&&!named.length&&!external.length&&studios.length&&!/внешн|external|sidecar/iu.test(label)&&
+       /(?:^|[^\p{L}\p{N}])(?:RHS|red[ ._-]*head[ ._-]*sound|hd[ ._-]*rezka|дубляж|озвучка|MVO|DUB)(?![\p{L}\p{N}])/iu.test(label))
+      named=['ru'];
     var languages=explicit.hasTracks?explicit.embedded:named;
     languages=languages.filter(function(code){
       if(explicit.internal.indexOf(code)>=0)return true;
@@ -167,11 +176,60 @@
     var subtitles=languageCodes(valueOf(item,['SubtitleLanguages','subtitleLanguages','SubtitleLanguage','subtitleLanguage','subtitle_languages','SubtitleTracks','subtitleTracks','subtitle_tracks','Subtitles','subtitles','Subs']),true);
     if(!subtitles.length&&marker)subtitles=languageCodes(marker[1],true);
     var confidence=explicit.hasTracks?3:labeled.length?2:languages.length||external.length?1:0;
-    return {audioLanguages:languages,externalAudioLanguages:external,subtitleLanguages:subtitles,
+    return {studios:studios,audioLanguages:languages,externalAudioLanguages:external,subtitleLanguages:subtitles,
       audioState:languages.indexOf('ru')>=0?'ru':languages.length?'other':'unknown',
       audioConfidence:confidence,audio:languages.indexOf('ru')>=0?(/HDrezka/i.test(label)?'HDrezka':/lost[ ._-]*film/i.test(label)?'LostFilm':'RU'):''};
   }
   function russianAudio(title, metadata){return audioMetadata(title,metadata).audioState==='ru';}
+  // Canonical credits for the picker. Structured languages take precedence.
+  var studioNames=[
+    ['RHS (Red Head Sound)',/r[._-]?h[._-]?s|red[ ._-]*head[ ._-]*sound/i],
+    ['HDRezka',/hd[ ._-]*rezka|хд[ ._-]*резка/i],
+    ['LostFilm',/lost[ ._-]*film|лост[ ._-]*фильм?/i],
+    ['NewStudio',/new[ ._-]*studio/i],
+    ['NewComers',/new[ ._-]*comers/i],
+    ['Кубик в Кубе',/кубик[ ._-]*в[ ._-]*кубе|kubik[ ._-]*v[ ._-]*kube/i],
+    ['TVShows',/tv[ ._-]*shows|тв[ ._-]*шоу/i],
+    ['Jaskier',/jaskier/i],
+    ['ViruseProject',/viruse[ ._-]*project/i],
+    ['NovaFilm',/nova[ ._-]*film/i],
+    ['ColdFilm',/cold[ ._-]*film/i],
+    ['LE-Production',/le[ ._-]*production/i],
+    ['Ultradox',/ultradox/i],
+    ['AlexFilm',/alex[ ._-]*film/i],
+    ['BaibaKo',/baibako|байбако/i],
+    ['Кураж-Бамбей',/кураж[ ._-]*бамбей|kuraj[ ._-]*bambey/i],
+    ['StudioBand',/studio[ ._-]*band|студийная[ ._-]+банда/i],
+    ['AniLibria',/ani[ ._-]*libria/i],
+    ['AniDub',/ani[ ._-]*dub/i],
+    ['RuDub',/ru[ ._-]*dub/i],
+    ['Dream Cast',/dream[ ._-]*cast/i],
+    ['AniBaza',/anibaza/i],
+    ['AniStar',/anistar/i],
+    ['FortunaTV',/fortuna[ ._-]*tv/i],
+    ['JAM',/jam/i],
+    ['IdeaFilm',/idea[ ._-]*film/i]
+  ];
+  var studioPattern=new RegExp('(^|[^\\p{L}\\p{N}])('+studioNames.map(function(x){return x[1].source;}).join('|')+')(?=$|[^\\p{L}\\p{N}])','giu');
+  function voiceStudios(title){
+    var found=new Set();
+    var text=String(title||'').slice(0,500)
+      .replace(/(^|[\s|,;([+])hdrezka\.tv(?=$|[\s|,;)\]+])/gi,'$1HDRezka')
+      .replace(/(?:https?:\/\/|www\.)[^\s|;\]]+|[\p{L}\d._-]+\.(?:com|org|net|ru|ag|su|me|to|cc|xyz|io|info|site|pro|club|online|tv)(?![\p{L}\d])[^\s|;\]]*/giu,' ');
+    var excluded=/(?:^|[^\p{L}\p{N}])(?:subs?|subtitles?|softsubs?|hardsubs?|субтитр\p{L}*|сабы?|суб|оригинал\p{L}*|orig(?:inal)?|релиз(?:ер)?|релиз-группа|release(?: group)?|rg|рип|ripped|rip by|сайт)(?![\p{L}\p{N}])/iu;
+    var match;
+    while((match=studioPattern.exec(text))){
+      var before=text.slice(0,match.index+match[1].length).split(/[|;\]\)}]|\+\s*(?=(?:дб|пм|дубляж|озвучка|audio|rus|d|p|mvo)(?![\p{L}\p{N}]))/iu).pop();
+      var after=text.slice(studioPattern.lastIndex);
+      if(/(?:^|[\s|;])(?:ext(?:ernal)?|sidecar|внешн\p{L}*)\s*[:=‐-]?\s*[(\[]?$/iu.test(before)||/^\s*[(\[]?\s*(?:ext(?:ernal)?|sidecar|внешн\p{L}*)(?![\p{L}\d])/iu.test(after))continue;
+      if(excluded.test(before)||/(?:\d{3,4}p|web-dl|webrip|bdrip|x26[45]|hevc)-$/i.test(before))continue;
+      if(/^\s*[(\[]?\s*(?:(?:только|only)\s+)?(?:subs?|subtitles?|softsubs?|hardsubs?|субтитр\p{L}*|сабы?|оригинал\p{L}*|orig(?:inal)?)(?![\p{L}\p{N}])/iu.test(after))continue;
+      if(/^\s*[(\[]\s*(?:19|20)\d{2}[\])]/.test(after))continue;
+      var entry=studioNames.find(function(x){return x[1].test(match[2]);});
+      if(entry)found.add(entry[0]);
+    }
+    return Array.from(found);
+  }
   function releaseType(item,seasons) {
     var raw=String(valueOf(item,['MediaType','mediaType','media_type','Type','type','CategoryName','categoryName','Category','category'])||'').toLowerCase();
     if(/^(?:movie|movies|film|films|фильм|фильмы)(?:$|[\s/])/i.test(raw))return 'movie';
@@ -265,9 +323,16 @@
   }
 
   function audioTier(o){return o.audioState==='ru'?(o.audioConfidence===3?-1:2):o.audioState==='other'?0:1;}
+  function qualityMatch(o,key){
+    if(!key||key==='all')return true;
+    if(key==='high')return o.ultra||o.resolution==='1080p';
+    return key==='4k'?o.ultra:o.resolution===key+'p';
+  }
   function rank(items, filters, now) {
     return items.filter(function(o){return seasonMatch(o,filters.season)&&o.audioState==='ru'&&
-      (!filters.resolution||filters.resolution==='all'||(filters.resolution==='4k'?o.ultra:filters.resolution==='1080'?o.resolution==='1080p':o.ultra||o.resolution==='1080p'))&&(!filters.hideCam||!o.low)&&(!filters.onlySeeded||o.seeds>0)&&
+      qualityMatch(o,filters.resolution)&&
+      (!filters.studio||filters.studio==='all'||(filters.studio==='unknown'?!(o.studios||[]).length:(o.studios||[]).indexOf(filters.studio)>=0))&&
+      (!filters.hideCam||!o.low)&&(!filters.onlySeeded||o.seeds>0)&&
       (!filters.format||filters.format==='all'||(filters.format==='hdr'?!!o.range&&o.range!=='SDR':o.range==='SDR'));}).sort(function(a,b){
         var aa=isFresh(a,now), bb=isFresh(b,now);
         var m=(bb?b.measured.mbps:0)-(aa?a.measured.mbps:0);
@@ -285,6 +350,7 @@
     if(n.audioConfidence>m.audioConfidence||n.audioConfidence===m.audioConfidence&&audioTier(n)>audioTier(m)){
       ['audioLanguages','audioState','audio','audioConfidence','russian'].forEach(function(k){m[k]=n[k];});
     }
+    m.studios=Array.from(new Set(m.studios.concat(n.studios)));
     m.subtitleLanguages=Array.from(new Set(m.subtitleLanguages.concat(n.subtitleLanguages)));
     m.externalAudioLanguages=Array.from(new Set(m.externalAudioLanguages.concat(n.externalAudioLanguages)));
     m.low=m.low||n.low;m.upscale=m.upscale||n.upscale;
@@ -345,6 +411,7 @@
           range:labels.range,
           quality:labels.quality,
           low:labels.low,
+          studios:labels.studios,
           audioLanguages:labels.audioLanguages,
           externalAudioLanguages:labels.externalAudioLanguages,
           subtitleLanguages:labels.subtitleLanguages,
@@ -502,7 +569,7 @@
     var known=o.seasons||[];
     return choice===undefined||choice==='all'||(choice==='unknown'?!known.length:known.indexOf(choice)>=0);
   }
-  function seasonName(value){return value==='all'?'Все сезоны':value==='unknown'?'Сезон не указан':value===0?'Спецвыпуски':'Сезон '+value;}
+  function seasonName(value){return value==='all'?'Все сезоны':value==='unknown'?'Сезон не указан':value===0?'Спецвыпуски':value+' сезон';}
   function episodeQueries(title, season, episode, episodeTitle) {
     title = cleanTitle(title);
     season = Number(season);
@@ -671,11 +738,14 @@
     });}));
     return searchSnapshot(by,sources,0);
   }
+  function episodeLabel(season,episode){
+    return seasonName(season)+' · '+episode+' серия';
+  }
   function continueLabel(last){
     var parts=[last&&last.watched?'Просмотрено':'Продолжить'];
     function n2(n){return n<10?'0'+n:String(n);}
     if(last&&Number.isInteger(last.season)&&last.season>=0&&Number.isInteger(last.episode)&&last.episode>0){
-      parts.push('S'+n2(last.season)+'E'+n2(last.episode));
+      parts.push(episodeLabel(last.season,last.episode));
     }
     var s=Math.round(Number(last&&last.seconds)||0);
     if(isFinite(s)&&s>0&&!last.watched){
@@ -728,7 +798,7 @@
       return name||identifier ? JSON.stringify([isSeriesCard(card)?'tv':'movie',source,
         identifier?'id:'+identifier:'name:'+name+':'+year]) : '';
     }
-    function quality(v){return ['high','4k','1080','all'].indexOf(v)>=0?v:'';}
+    function quality(v){return ['high','4k','1080','720','all'].indexOf(v)>=0?v:'';}
     function age(x){return Number(x&&x.at)||0;}
     function trim(obj,n){Object.keys(obj).sort(function(a,b){return age(obj[b])-age(obj[a]);}).slice(n).forEach(function(k){delete obj[k];});}
     function integer(v,min){return v!=null&&v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=min?Number(v):null;}
@@ -1040,7 +1110,7 @@
       var sec=Math.floor(e.seconds), min=Math.floor(sec/60)%60, hour=Math.floor(sec/3600);
       var pad=function(n){return String(n).padStart(2,'0');};
       var position=(hour?pad(hour)+':':'')+pad(min)+':'+pad(sec%60);
-      var content=tv?(e.season!==null&&e.episode!==null?'S'+pad(e.season)+'E'+pad(e.episode):'Серия не определена'):'Фильм';
+      var content=tv?(e.season!==null&&e.episode!==null?episodeLabel(e.season,e.episode):'Серия не определена'):'Фильм';
       return content+' · Позиция '+position+' · Локальная запись';
     }
     function request(id,success,error){
@@ -1727,12 +1797,16 @@
     var text=String(o.title||''), seasons=o.seasons||[], parts=[], meta=[];
     var episode=text.match(/(?:^|\W)S\d{1,3}[ ._-]*E(\d{1,4})(?!\d)/i);
     var pack=text.match(/(?:^|[\s\[(,])(\d{1,3}(?:[-–]\d{1,3})?)\s*(?:серии|серий|эпизодов)?\s*из\s*(\d{1,3})(?:\D|$)/i);
-    var studios=text.match(/HDrezka(?: Studio)?|Lost[ ._-]*Film|Кубик в Кубе|Кинопоиск|AniLibria|AniDub|FortunaTV|AniStar|Dream\s*Cast|AniBaza|StudioBand|Студийная Банда|NewStudio|AlexFilm|BaibaKo|RuDub|JAM\b|Netflix|Дубляж|Дублированный|Многоголос(?:ый|ая)|Двухголос(?:ый|ая)/gi)||[];
-    if(seasons.length===1)parts.push(seasons[0]===0?'Спецвыпуски':'Сезон '+seasons[0]);
+    var studios=(o.studios||voiceStudios(text)).map(function(v){return v.split(' (')[0];});
+    if(!studios.length)studios=text.match(/Дубляж|Дублированный|Многоголос(?:ый|ая)|Двухголос(?:ый|ая)/gi)||[];
+    if(seasons.length===1)parts.push(seasonName(seasons[0]));
     else if(seasons.length>1)parts.push('Сезоны '+(seasons.length>3&&seasons[seasons.length-1]-seasons[0]+1===seasons.length?
       seasons[0]+'–'+seasons[seasons.length-1]:seasons.join(', ')));
     if(pack)parts.push(pack[1]+' из '+pack[2]);
-    else if(episode)parts.push('Серия '+Number(episode[1]));
+    else if(episode){
+      var end=text.slice(episode.index+episode[0].length).match(/^\s*[-–]\s*(?:S\d{1,3})?E?(\d{1,4})(?!\d|p|i)/i);
+      parts.push(end&&Number(end[1])>Number(episode[1])?'Серии '+Number(episode[1])+'–'+Number(end[1]):Number(episode[1])+' серия');
+    }
     if(!parts.length){
       var name=text.split(/\s+\/\s+|\s*\[|\s+\((?:19|20)\d{2}\)|\s+(?:2160p?|1080p?|720p?|WEB[- .]?DL|BDRip|Blu-ray|HDR|HEVC|4K|RUS)\b/i)[0].trim();
       if(name)parts.push(name.slice(0,66));
@@ -1763,7 +1837,10 @@
     var reasons=[(o.sources||[]).join(', '),o.audioState==='ru'?(o.audioConfidence>=3?'Русский звук по данным дорожек':'Русский звук по описанию'):'',
       resolutionNote(o),o.fileProblem?'При последней попытке не получен список файлов':'',
       o.seedKnown===false?'Источник не указал сиды':o.seeds===0?'По данным источника нет сидов':'',r.measurement?'Последний замер '+r.measurement.mbps.toFixed(1)+' Мбит/с':''];
-    return o.title+'\n\n'+reasons.filter(Boolean).join('   ·   ');
+    if(o.studios&&o.studios.length)reasons.unshift('Озвучка · '+o.studios.join(' / '));
+    return String(o.title||'').replace(/\bS(\d{1,3})[ ._-]*E(\d{1,4})(?!\d)(?:[-–]E?(\d{1,4})(?!\d|p|i))?/gi,function(_,s,e,end){
+      return end?seasonName(Number(s))+' · Серии '+Number(e)+'–'+Number(end):episodeLabel(Number(s),Number(e));
+    })+'\n\n'+reasons.filter(Boolean).join('   ·   ');
   }
   function labIcon(name){
     var paths={
@@ -2031,7 +2108,7 @@
           var label=$('<div class="selector lab-button" role="button"></div>');
           if(r.key||r.release)label.attr('data-lab-key',r.key||r.release.hash);
           if(r.tool){
-            label.addClass('lab-tool').append(labIcon(r.key==='season'?'season':r.key==='quality'?'quality':'more'),$('<span></span>').text(r.tool));
+            label.addClass('lab-tool').append(labIcon(r.key==='season'?'season':r.key==='quality'?'quality':r.key==='voice'?'sound':'more'),$('<span></span>').text(r.tool));
             if(!r.more)label.append(labIcon('down'));
             if(typeof r.selected==='boolean')label.toggleClass('lab-selected',r.selected).attr('aria-pressed',String(r.selected));
             tools.append(label);
@@ -2666,7 +2743,7 @@ function resumePoint(timeline,entry,server){
         else{screen.title=title;screen.rows=rows;screen.meta=meta;}
       }
       var savedQuality=saved.getQuality(), qualityTouched=false;
-      var selection={resolution:savedQuality||(on(setting('labtv_hd_default',true))?'high':'all'),hideCam:true,onlySeeded:false,format:'all',sort:'speed',season:'all'};
+      var selection={studio:'all',resolution:savedQuality||(on(setting('labtv_hd_default',true))?'high':'all'),hideCam:true,onlySeeded:false,format:'all',sort:'speed',season:'all'};
       function finishQuality(){
         if(!res.pending&&!savedQuality&&!qualityTouched&&selection.resolution==='high'&&res.entries.length&&
           !res.entries.some(function(o){return (o.ultra||o.resolution==='1080p')&&!o.low;}))selection.resolution='all';
@@ -2733,30 +2810,54 @@ function resumePoint(timeline,entry,server){
         if(screen&&!screen.dead)L.Activity.backward();
         return retry();
       }
-      var specs=[['high','2160p + 1080p'],['4k','2160p'],['1080','1080p'],['all','Все']];
+      var specs=[['high','2160p + 1080p'],['4k','2160p'],['1080','1080p'],['720','720p'],['all','Все']];
       function nameFor(values,key){return (values.find(function(v){return v[0]===key;})||[])[1];}
       function chooseQuality(){
-        show('Качество',specs.map(function(v){return {t:v[1],selected:v[0]===selection.resolution,f:function(){
-          qualityTouched=true;selection.resolution=v[0];saved.setQuality(v[0]);list(true);
-        }};}),function(){list();},true);
+        var available=rank(res.entries,Object.assign({},selection,{resolution:'all'}),Date.now());
+        show('Качество видео',specs.map(function(v){
+          var count=available.filter(function(o){return qualityMatch(o,v[0]);}).length;
+          return {t:v[1],status:'Раздач: '+count,selected:v[0]===selection.resolution,f:function(){
+            qualityTouched=true;selection.resolution=v[0];saved.setQuality(v[0]);list(true);
+          }};
+        }),function(){list();},true);
+      }
+      function studioName(v){return v==='all'?'Все студии':v==='unknown'?'Студия не указана':v;}
+      function chooseVoice(){
+        var counts=new Map(), eligible=rank(res.entries,Object.assign({},selection,{studio:'all'}),Date.now());
+        eligible.forEach(function(o){
+          (o.studios.length?o.studios:['unknown']).forEach(function(v){counts.set(v,(counts.get(v)||0)+1);});
+        });
+        var keys=Array.from(counts.keys()).filter(function(v){return v!=='unknown';});
+        keys.sort(function(a,b){return counts.get(b)-counts.get(a)||a.localeCompare(b,'ru');});
+        if(counts.has('unknown'))keys.push('unknown');
+        if(selection.studio!=='all'&&!counts.has(selection.studio))keys.push(selection.studio);
+        keys.unshift('all');
+        show('Озвучка · студия',keys.map(function(v){
+          var count=v==='all'?eligible.length:counts.get(v)||0;
+          return {t:studioName(v),status:'Раздач: '+count,selected:v===selection.studio,f:function(){
+            selection.studio=v;list(true);
+          }};
+        }),function(){list();},true);
       }
       function list(reset,progressive) {
         if(!res.entries.length)return empty(progressive);
         var all=rank(res.entries,selection,Date.now());
         if(serial&&all.some(function(item){return item.fileProblem;}))all.sort(function(a,b){return Number(!!a.fileProblem)-Number(!!b.fileProblem);});
         var ranked=all.slice(0,300);
+        var voice=studioName(selection.studio), quality=nameFor(specs,selection.resolution);
         var menu=[
-          {key:'quality',tool:'Качество: '+nameFor(specs,selection.resolution),t:'Качество: '+nameFor(specs,selection.resolution),selected:selection.resolution!=='high',f:chooseQuality}
+          {key:'quality',tool:'Качество · '+(selection.resolution==='high'?'4K + FHD':quality),t:'Качество · '+quality,selected:selection.resolution!=='high',f:chooseQuality},
+          {key:'voice',tool:selection.studio==='all'?'Озвучка':'Озвучка · '+(selection.studio==='unknown'?'Не указана':voice.split(' (')[0]),t:'Озвучка · '+voice,selected:selection.studio!=='all',f:chooseVoice}
         ];
-        if(serial)menu.unshift({key:'season',tool:selection.season==='all'?'Сезон: все':seasonName(selection.season),t:'Сезон: '+seasonName(selection.season),
+        if(serial)menu.unshift({key:'season',tool:selection.season==='all'?'Сезон':seasonName(selection.season),t:'Сезон: '+seasonName(selection.season),
           selected:selection.season!=='all',f:chooseSeason});
         var previous=saved.release(movie), preferred=previous&&previous.hash;
         var advanced=selection.format!=='all'||selection.onlySeeded||!selection.hideCam||selection.sort!=='speed';
-        menu.push({key:'more',tool:advanced?'Фильтры •':'Фильтры',selected:advanced,t:advanced?'Ещё · фильтры активны':'Ещё',more:true,f:more});
+        menu.push({key:'more',tool:advanced?'Ещё •':'Ещё',selected:advanced,t:advanced?'Ещё · фильтры активны':'Ещё',more:true,f:more});
         var keep=continueRow(previous,all);
         if(keep)menu.push(keep);
         ranked.forEach(function(o){
-          var tag=hasScreen?"":[o.resolutionLabel||o.resolution,o.range,o.quality,o.codec,o.audio,resolutionNote(o),o.size].filter(Boolean).join(' · ');
+          var tag=hasScreen?"":[o.resolutionLabel||o.resolution,o.range,o.quality,o.codec,o.studios.join(' / ')||o.audio,resolutionNote(o),o.size].filter(Boolean).join(' · ');
           var m=isFresh(o,Date.now())?o.measured:null;
           var speed=m?' · было '+m.mbps.toFixed(1)+' Мбит/с':'';
           menu.push({release:o,measurement:m,remembered:o.hash===preferred,opened:!previous&&o.hash===saved.openedBefore(movie),t:hasScreen?"":(tag?'['+tag+'] ':'')+o.title+' · сиды '+o.seeds+speed,f:function(){
@@ -2764,7 +2865,8 @@ function resumePoint(timeline,entry,server){
           }});
         });
         if(!ranked.length){
-          if(!res.pending&&selection.onlySeeded)menu.push({key:'clear-seeds',t:'Нет раздач с сидами · Показать все по этим фильтрам',f:function(){selection.onlySeeded=false;list(true);}});
+          if(!res.pending&&selection.studio!=='all')menu.push({key:'clear-voice',t:'Нет совпадений · Показать все студии',f:function(){selection.studio='all';list(true);}});
+          else if(!res.pending&&selection.onlySeeded)menu.push({key:'clear-seeds',t:'Нет раздач с сидами · Показать все по этим фильтрам',f:function(){selection.onlySeeded=false;list(true);}});
           else if(!res.pending&&selection.season!=='all'&&selection.resolution!=='all'&&rank(res.entries,Object.assign({},selection,{resolution:'all'}),Date.now()).length)
             menu.push({key:'other-quality',t:'Показать этот сезон в другом качестве · только русская озвучка',f:function(){qualityTouched=true;selection.resolution='all';list(true);}});
           else if(selection.season!=='all')menu.push({key:'clear-season',t:'Нет раздач: '+seasonName(selection.season)+' · Сбросить только сезон',f:function(){
@@ -2779,7 +2881,7 @@ function resumePoint(timeline,entry,server){
         }
         present('Торрент Lab TV: '+q,menu,{
           title:q,count:all.length,serial:serial,
-          filterText:[selection.format==='hdr'?'HDR / Dolby Vision':selection.format==='sdr'?'SDR':'',
+          filterText:[selection.studio==='all'?'':voice,selection.format==='hdr'?'HDR / Dolby Vision':selection.format==='sdr'?'SDR':'',
             selection.onlySeeded?'Есть сиды':'',selection.sort==='size'?'Сначала меньшие':selection.sort==='seeds'?'По сидам':''].filter(Boolean).join(' · '),
           page:res.pending?'Ещё источников: '+res.pending:all.length>ranked.length?'Показано '+ranked.length:'',
           rule:[res.pending&&!ranked.length?'Ждём остальные источники':serial?'Выбери раздачу — откроются серии':'Выбери раздачу — начнётся предзагрузка',
@@ -2819,6 +2921,10 @@ function resumePoint(timeline,entry,server){
             show('Сортировка',[['speed','По замерам скорости, затем по сидам'],['seeds','Больше сидов'],['size','Меньший размер']].map(function(v){
               return {t:v[1],selected:v[0]===selection.sort,f:function(){selection.sort=v[0];list(true);}};
             }),more,true);
+          }},
+          {t:'Сбросить все фильтры',f:function(){
+            qualityTouched=true;selection={studio:'all',resolution:'all',season:'all',format:'all',hideCam:true,onlySeeded:false,sort:'speed'};
+            saved.setQuality('all');list(true);
           }},
           {t:'Повторить поиск',f:restart},
           {t:'Источники',f:function(){
@@ -2936,7 +3042,7 @@ function resumePoint(timeline,entry,server){
             var ep=meta[row.season+':'+row.episode]||{};
             var num=row.numbers.length>1?row.numbers.join(', '):row.episode;
             var label=row.episode===null?row.name:
-              'Сезон '+row.season+' · '+(row.numbers.length>1?'Серии ':'Серия ')+num+
+              (row.numbers.length>1?seasonName(row.season)+' · Серии '+num:episodeLabel(row.season,num))+
               (ep.name?' · '+ep.name:'')+(row.ambiguous?' · '+row.name:'');
             var t=point(row), watched=completed(row,t);
             var remoteTime=serverTimes[row.file.id];
@@ -2945,7 +3051,7 @@ function resumePoint(timeline,entry,server){
               remoteTime&&t&&!t.updated?'TorrServer · '+continueLabel({seconds:remoteTime}).split(' · ').pop():'';
             if(!state&&last&&savedEpisodeIndex([row],last)>=0)state='Последний выбор';
             var badge=row.episode===null?'Файл '+row.file.id:row.numbers.length>1?num:(row.episode<10?'0':'')+row.episode;
-            var caption=row.ambiguous||row.episode===null?row.name:ep.name||'Серия '+num;
+            var caption=row.ambiguous||row.episode===null?row.name:ep.name||(row.numbers.length>1?'Серии '+num:num+' серия');
             return {episode:true,t:label,caption:caption,badge:badge,season:row.season,
               resume:!watched&&t&&t.time>0?continueLabel({seconds:t.time}).split(' · ').pop():'',
               status:state,seen:!!watched,server:!!(!watched&&remoteTime&&t&&!t.updated&&!t.time&&!t.percent),art:on(setting('labtv_light',false))?null:episodeArt(ep,movie)};
@@ -3049,7 +3155,7 @@ function resumePoint(timeline,entry,server){
           var ordered=season!==null&&episode!==null&&!row.ambiguous ?
             episodeQueue(files,file,season,episode,null,nativeMap) : [{file:file,episode:episode}];
           var queue=ordered.map(function(x){
-            var title=x.episode===null?String(x.file.path||x.file.name).split(/[\\/]/).pop():('Сезон '+season+' · Серия '+x.episode);
+            var title=x.episode===null?String(x.file.path||x.file.name).split(/[\\/]/).pop():episodeLabel(season,x.episode);
             var entry={title:escape(title),url:stream(o,x.file),torrent_hash:o.hash,id:Number(x.file.id),season:season,episode:x.episode,card:movie,path:x.file.path||x.file.name};
             var timeline=playbackProgress(L,o,x.file,movie,season,x.episode,row.ambiguous);
             var localEntry=saved.episode(movie,o.hash,{file:x.file,season:season,episode:x.episode,ambiguous:row.ambiguous});
