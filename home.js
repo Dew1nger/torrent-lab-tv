@@ -255,10 +255,49 @@
     var seasons=releaseSeasons(title);
     return {seasons:seasons,mediaType:releaseType(item,seasons),releaseYear:knownYear||(hinted?Number(hinted[1]):0),yearSource:knownYear?'metadata':hinted?'title':''};
   }
+  function filmKey(s){
+    return s.normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/['’ʼ]/g,'')
+      .replace(/(?:минус|minus|[-−])[\s._-]*(?:н[оу]ль|zero|0(?:[.,]0)?)(?![\p{L}\d])/gu,' minus 0 ')
+      .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  }
+  function filmNames(movie,names){
+    var alt=movie.alternative_titles&&movie.alternative_titles.titles;
+    var list=names.concat(Array.isArray(movie.names)?movie.names:[]);
+    if(Array.isArray(alt))alt.forEach(function(a){if(a&&/^(ru|us|gb|)$/i.test(a.iso_3166_1||''))list.push(a.title);});
+    return list.filter(function(n){return typeof n==='string'&&n.length<=500;}).slice(0,32);
+  }
+  function matchesFilm(title,keys,year){
+    // Compare title starts, including translated names. A slash can also be part of the name (V/H/S).
+    var raw=title.replace(/^\s*(?:\[[^\]]+\]\s*)+/,'');
+    var parts=raw.split(/\s+\/|\/\s+|\||[([](?!\s*(?:\d|часть|глава|part|chapter))/i);
+    if(raw.includes('/'))parts=parts.concat(raw.split('/'));
+    return parts.some(function(part){
+      var text=filmKey(part);
+      return keys.some(function(name){
+        if(text===name)return true;
+        if(!text.startsWith(name+' ')){
+          // Some sources flatten the translated and original titles into one field.
+          return !!year&&name.includes(' ')&&(' '+text+' ').includes(' '+name+' '+year+' ');
+        }
+        var tail=text.slice(name.length+1);
+        if(/^(?:(?:complete )?collection|сборник|коллекция|антология|дилогия|трилогия|(?:19|20)\d{2} (?:19|20)\d{2})(?: |$)/.test(tail))return false;
+        var first=/^(?:(?:part|часть) )?(?:1|i|one|первая) ((?:19|20)\d{2})(?: |$)/.exec(tail);
+        if(first)return Number(first[1])===year;
+        if(/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x|часть|глава|part|chapter)(?: |$)/.test(tail))return false;
+        return name.includes(' ')||/^(?:\d|web|bd|blu|uhd|dvd|rip|remux|repack|hd|cam|ts |rus|eng|dub|mvo|dts|hevc|avc|av1|x26|h26|mkv|mp4|imax|extended|remaster|unrated|director|рус|дубл|лиценз|расшир|режисс)/.test(tail);
+      });
+    });
+  }
   function cardIdentity(movie){
-    return {mediaType:isSeriesCard(movie)?'tv':'movie',
+    var names=russianFirst(movie?[movie.title||movie.name,movie.original_title||movie.original_name]:[]);
+    var serial=isSeriesCard(movie), titles=!serial&&movie?filmNames(movie,names):[];
+    var alternate=titles.map(function(t){return cleanTitle(t).replace(/\s*[-−]\s*0[.,]0$/,' Minus Zero');}).find(function(t){
+      return /^[a-z0-9 .:!?'&(),-]+$/i.test(t)&&/[a-z]{2}/i.test(t)&&
+        !names.some(function(n){return n.toLowerCase()===t.toLowerCase();});
+    });
+    return {mediaType:serial?'tv':'movie',
       releaseYear:yearFrom(movie&&(movie.first_air_date||movie.release_date||movie.year||movie.Year)),
-      names:russianFirst(movie?[movie.title||movie.name,movie.original_title||movie.original_name]:[])};
+      names:names,alternate:alternate,filmKeys:Array.from(new Set(titles.map(filmKey).filter(Boolean)))};
   }
   function compatibleRelease(row,card) {
     if(!card)return true;
@@ -369,6 +408,7 @@
   }
   function normalize(sets, card, unsorted) {
     var map = Object.create(null);
+    var keys=card&&card.mediaType==='movie'&&(card.filmKeys||filmNames({},card.names||[]).map(filmKey).filter(Boolean));
     sets.forEach(function (set) {
       (Array.isArray(set.rows)?set.rows:[]).forEach(function (item) {
         if (!item || typeof item !== 'object') return;
@@ -377,6 +417,7 @@
         var id=infoHash(raw) || (/^[0-9a-f]{40}$/.test(hint) ? hint : '');
         if (!id) return;
         var title=String(item.Title || item.Name || 'Без названия').slice(0,500);
+        if(keys&&keys.length&&!matchesFilm(title,keys,card.releaseYear))return;
         var labels=tags(title,item);
         if(!labels.releaseYear&&card&&Array.isArray(card.names)){
           var clean=function(t){return String(t).toLowerCase().replace(/[._-]+/g,' ').replace(/\s+/g,' ').trim();};
@@ -2822,7 +2863,9 @@ function resumePoint(timeline,entry,server){
         var reason=pending?'':
           res.localOffline?'Проверь, запущен ли TorrServer на телевизоре.':
           needsSource?'Включи поиск в TorrServer или выбери настроенный парсер Lampa.':
-          unavailable?'Попробуй ещё раз или проверь состояние источников.':'Проверь название в поиске Lampa или попробуй позже.';
+          unavailable?'Попробуй ещё раз или проверь состояние источников.':
+          !serial&&sources.some(function(s){return s.count>0;})?'В ответах источников нет подходящих раздач для этого фильма.':
+          'Проверь название в поиске Lampa или попробуй позже.';
         if(sources.length)rows.push({key:'state',t:'Состояние источников',f:function(){
           show('Источники',(res.sources||[]).map(function(s){
             var detail=s.disabled?'выключен в TorrServer':s.error?(s.error==='HTTP 400'&&s.name!=='Парсер Lampa'?'отключён или не настроен':'не ответил'):
@@ -3259,6 +3302,11 @@ function resumePoint(timeline,entry,server){
       }catch(_){}
       options.includeAllAudio=true;
       var results=await searchReleases(names,options);
+      // Try one Latin alias only after a successful search with no matching film.
+      if(!results.entries.length&&options.card.alternate&&!options.signal.aborted&&results.sources.some(function(s){return s.success;})){
+        var extra=await searchReleases([options.card.alternate],options);
+        if(extra.entries.length)results=extra;
+      }
       var locals=results.sources.filter(function(s){return s.name==='RuTor'||s.name==='Torznab';});
       if(!results.entries.length&&locals.some(function(s){return !s.disabled;})&&locals.every(function(s){return s.disabled||s.error&&!/^HTTP 400$/.test(s.error);}))
         results.localOffline=!await serverReady(options&&options.signal);
