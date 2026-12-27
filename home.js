@@ -1176,6 +1176,21 @@
     return true;
   }
   // playback
+  // ViMu shows the Android media title. Leave paths, progress keys and card data untouched.
+  function playerTitle(L,title,studio){
+    if(!studio||!L.Platform||typeof L.Platform.is!=='function'||!L.Platform.is('android')||
+        !studioNames.some(function(entry){return entry[0]===studio;}))return title;
+    return String(title||'').replace(/ \[TL·[^\]]{1,40}\]$/,'')+' [TL·'+studio.split(' (')[0]+']';
+  }
+  function markMovie(L,data,studio){
+    var title=playerTitle(L,data.title,studio);
+    if(title===data.title)return;
+    data.title=title;
+    if(Array.isArray(data.playlist))data.playlist=data.playlist.map(function(entry){
+      return entry&&entry.torrent_hash===data.torrent_hash?
+        Object.assign({},entry,{title:playerTitle(L,entry.title,studio)}):entry;
+    });
+  }
   function installPlaybackHistory(L,onProgress,storage){
     var active=null, moviePending=null, handlerDepth=0, originalUpdate=L.Timeline&&L.Timeline.update;
     var resumeMarkers=new WeakMap();
@@ -1441,6 +1456,7 @@
           identity(data.card)===identity(moviePending.card)&&
           String(data.torrent_hash||'').toLowerCase()===moviePending.item.hash&&
           data.timeline&&moviePending.hashes[data.timeline.hash]){
+          markMovie(L,data,moviePending.studio);
           var bucket=moviePending.hashes[data.timeline.hash];
           // Stock may use one Timeline hash for multiple files. Exact id is safe
           // only when the chosen file is unambiguous in its own rendered list.
@@ -1462,11 +1478,11 @@
         moviePending=null;
         return begin(item,card,queue,false,ambiguous===true);
       },
-      expectMovie:function(item,card){
+      expectMovie:function(item,card,studio){
         if(active)stop(active);
         var digest=itemData(item);
         if(!digest||!card)return function(){};
-        var expected=moviePending={item:digest,card:card,until:now()+10*60000,hashes:Object.create(null)};
+        var expected=moviePending={item:digest,card:card,studio:studio,until:now()+10*60000,hashes:Object.create(null)};
         return function(){if(moviePending===expected)moviePending=null;};
       }
     };
@@ -3172,7 +3188,7 @@ function resumePoint(timeline,entry,server){
             episodeQueue(files,file,season,episode,null,nativeMap) : [{file:file,episode:episode}];
           var queue=ordered.map(function(x){
             var title=x.episode===null?String(x.file.path||x.file.name).split(/[\\/]/).pop():episodeLabel(season,x.episode);
-            var entry={title:escape(title),url:stream(o,x.file),torrent_hash:o.hash,id:Number(x.file.id),season:season,episode:x.episode,card:movie,path:x.file.path||x.file.name};
+            var entry={title:playerTitle(L,escape(title),selection.studio),url:stream(o,x.file),torrent_hash:o.hash,id:Number(x.file.id),season:season,episode:x.episode,card:movie,path:x.file.path||x.file.name};
             var timeline=playbackProgress(L,o,x.file,movie,season,x.episode,row.ambiguous);
             var localEntry=saved.episode(movie,o.hash,{file:x.file,season:season,episode:x.episode,ambiguous:row.ambiguous});
             timeline=resumePoint(timeline,localEntry,x.file.id===file.id?serverTime:0);
@@ -3215,7 +3231,7 @@ function resumePoint(timeline,entry,server){
         if(busyOpening)return;
         if(batch)batch.abort();
         busyOpening=true;
-        var cancelTracking=playbackHistory.expectMovie(o,movie);
+        var cancelTracking=playbackHistory.expectMovie(o,movie,selection.studio);
         var unlockTimer;
         function unlock(){clearTimeout(unlockTimer);unlockTimer=setTimeout(function(){busyOpening=false;},500);}
         unlockTimer=setTimeout(unlock,18000);
@@ -3350,7 +3366,7 @@ function resumePoint(timeline,entry,server){
     });
   }
   // integration
-  if(typeof module==='object'&&module.exports) module.exports={releaseArt,releaseSummary,rowDetails,seedText,parserConfigured,preparePortable,serverHistory,scopedLabState,resumePoint,continueLabel,playbackServices,releaseSeasons:releaseSeasons,russianAudio:russianAudio,russianFirst:russianFirst,seasonMatch:seasonMatch,labState:labState,savedEpisodeIndex:savedEpisodeIndex,installPlaybackHistory:installPlaybackHistory,historyProfile:historyProfile,localWatchJournal:localWatchJournal,installLocalWatchPanel:installLocalWatchPanel,playbackProgress:playbackProgress,watchedFromTimeline:watchedFromTimeline,serverReady:serverReady,releaseEpisodeRows:releaseEpisodeRows,searchSeriesReleases:searchReleases,episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,watchPlaybackReturn:watchPlaybackReturn,cardIdentity:cardIdentity,audioMetadata:audioMetadata,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
+  if(typeof module==='object'&&module.exports) module.exports={playerTitle,markMovie,releaseArt,releaseSummary,rowDetails,seedText,parserConfigured,preparePortable,serverHistory,scopedLabState,resumePoint,continueLabel,playbackServices,releaseSeasons:releaseSeasons,russianAudio:russianAudio,russianFirst:russianFirst,seasonMatch:seasonMatch,labState:labState,savedEpisodeIndex:savedEpisodeIndex,installPlaybackHistory:installPlaybackHistory,historyProfile:historyProfile,localWatchJournal:localWatchJournal,installLocalWatchPanel:installLocalWatchPanel,playbackProgress:playbackProgress,watchedFromTimeline:watchedFromTimeline,serverReady:serverReady,releaseEpisodeRows:releaseEpisodeRows,searchSeriesReleases:searchReleases,episodeQueries:episodeQueries,pickEpisodeFile:pickEpisodeFile,episodeQueue:episodeQueue,nativeEpisodeMap:nativeEpisodeMap,selectSeriesFile:selectSeriesFile,episodeArt:episodeArt,restorePlaybackFocus:restorePlaybackFocus,focusNewCard:focusNewCard,preloadEpisode:preloadEpisode,watchPlaybackReturn:watchPlaybackReturn,cardIdentity:cardIdentity,audioMetadata:audioMetadata,normalize:normalize,infoHash:infoHash,videoFiles:videoFiles,search:search,observe:observe,tags:tags,rank:rank,nativeTorrent:nativeTorrent,registerScreen:registerScreen,officialPoster:officialPoster,installPosterRecovery:installPosterRecovery};
   if(root.Lampa && root.Lampa.Listener && !root.torrentLabTVLoaded) {
     if(!root.torrentLabEarlyInit&&root.Lampa.Timeline&&root.Lampa.Player){
       root.torrentLabEarlyInit=true;
